@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { finalThirdCount, markedCount, type Heatmap, type HeatPoint } from "@/lib/stats";
+import { chanceSummary, finalThirdCount, type Heatmap, type HeatPoint } from "@/lib/stats";
 
 type HeatMode = "all" | "first" | "second" | "late";
 
@@ -258,7 +258,7 @@ export function PitchMarkers({ points }: { points: HeatPoint[] }) {
         return point.videoLink ? (
           <a
             key={index}
-            className="heat-mark heat-mark--link"
+            className={`heat-mark heat-mark--link${point.shot ? " heat-mark--shot" : ""}`}
             style={style}
             href={point.videoLink}
             target="_blank"
@@ -269,7 +269,7 @@ export function PitchMarkers({ points }: { points: HeatPoint[] }) {
             <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.4 2.4 L7.8 5 L3.4 7.6 Z" /></svg>
           </a>
         ) : (
-          <span key={index} className="heat-mark" style={style} aria-hidden="true" />
+          <span key={index} className={`heat-mark${point.shot ? " heat-mark--shot" : ""}`} style={style} aria-hidden="true" />
         );
       })}
     </div>
@@ -344,7 +344,7 @@ export function HeatmapBoard({
     <div className="heatmap-card">
       <div className="heatmap-card__toolbar">
         <span className="heatmap-card__count">
-          {empty ? "Coordinates pending" : `${points.length} touches · ${finalThirdCount(points)} final third${markedCount(points) ? ` · ${markedCount(points)} near the box` : ""}`}
+          {empty ? "Coordinates pending" : `${points.length} touches · ${finalThirdCount(points)} final third${chanceSummary(points)}`}
         </span>
         {empty ? null : (
           <div className="match-nav__pills" role="group" aria-label="Heatmap period">

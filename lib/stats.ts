@@ -3,14 +3,28 @@ import gameStats from "@/data/gameStats.json";
 export type HeatPoint = {
   x: number;
   y: number;
-  /** Highlighted on the pitch (e.g. touches near the box). */
+  /** Highlighted on the pitch — a finishing chance. */
   marked?: boolean;
+  /** The chance ended in an actual shot — drawn with a distinct border. */
+  shot?: boolean;
   /** Clip for a marked touch — makes the marker clickable. */
   videoLink?: string;
 };
 
 export function markedCount(points: HeatPoint[]): number {
   return points.filter((point) => point.marked).length;
+}
+
+export function shotCount(points: HeatPoint[]): number {
+  return points.filter((point) => point.shot).length;
+}
+
+/** "N finishing chances · M shots" suffix for heatmap counts, empty when unmarked. */
+export function chanceSummary(points: HeatPoint[]): string {
+  const chances = markedCount(points);
+  if (!chances) return "";
+  const shots = shotCount(points);
+  return ` · ${chances} finishing chance${chances === 1 ? "" : "s"}${shots ? ` · ${shots} shot${shots === 1 ? "" : "s"}` : ""}`;
 }
 
 /** Touches in the last third of the pitch (x from two thirds of the 120-wide field). */

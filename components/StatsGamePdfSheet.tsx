@@ -1,6 +1,6 @@
 import { HeatmapPitch } from "@/components/HeatmapBoard";
 import { BRAND } from "@/lib/brand";
-import { clipUrl, finalThirdCount, markedCount, formatCount, type GameStats, type Heatmap } from "@/lib/stats";
+import { clipUrl, chanceSummary, finalThirdCount, formatCount, type GameStats, type Heatmap } from "@/lib/stats";
 
 type StatsGamePdfSheetProps = {
   stats: GameStats;
@@ -163,7 +163,7 @@ function HeatmapCard({ heatmap }: { heatmap: Heatmap }) {
         <h3 className="bw-card__title">Heatmap</h3>
         <span className="bw-badge">
           {all.length} touches · {finalThirdCount(all)} final third
-          {markedCount(all) ? ` · ${markedCount(all)} near the box` : ""}
+          {chanceSummary(all)}
         </span>
       </div>
       <div className="bw-maps">
