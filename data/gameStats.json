@@ -74,9 +74,9 @@
       "logo": "/clubs/inter-atlanta.png",
       "event": "Fest",
       "betweenLinesPassing": {
-        "passes": 48,
+        "passes": 46,
         "betweenLines": 6,
-        "wrong": 6,
+        "wrong": 5,
         "videoLink": ""
       },
       "enteringBox": {
