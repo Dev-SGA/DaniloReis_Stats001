@@ -36,7 +36,9 @@ export function VideoLinksProvider({
       mergeIntoStats(stats) {
         return {
           ...stats,
-          offensiveScanning: { ...stats.offensiveScanning, videoLink: scanningVideoLink },
+          offensiveScanning: stats.offensiveScanning
+            ? { ...stats.offensiveScanning, videoLink: scanningVideoLink }
+            : undefined,
           betweenLinesPassing: { ...stats.betweenLinesPassing, videoLink: passingVideoLink },
         };
       },

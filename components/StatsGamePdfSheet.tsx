@@ -39,7 +39,7 @@ function PdfPlayTarget({ href, children }: { href?: string; children: React.Reac
 
 function resolveScanningClip(stats: GameStats): string | undefined {
   const fromList = clipUrl(stats.videos, "Offensive scanning", "Scanning", "No offensive scan", "No scan")?.trim();
-  const fallback = stats.offensiveScanning.videoLink.trim();
+  const fallback = stats.offensiveScanning?.videoLink.trim() ?? "";
   return fromList || fallback || undefined;
 }
 
@@ -157,7 +157,7 @@ export function StatsGamePdfSheet({
   opponentLogoUrl,
 }: StatsGamePdfSheetProps) {
   const { player, meta, offensiveScanning, betweenLinesPassing, enteringBox } = stats;
-  const scanningDone = offensiveScanning.passesReceived - offensiveScanning.noOffensiveScanning;
+  const scanningDone = offensiveScanning ? offensiveScanning.passesReceived - offensiveScanning.noOffensiveScanning : 0;
   const completedPasses = betweenLinesPassing.passes - betweenLinesPassing.wrong;
   const scanningClip = resolveScanningClip(stats);
   const passingClip = resolvePassingClip(stats);
@@ -212,40 +212,42 @@ export function StatsGamePdfSheet({
           </div>
         </header>
 
-        <div className="spdf-grid spdf-grid--three">
-          <Section
-            phase="build-up"
-            kicker="Scanning"
-            title="Offensive Scanning"
-            value={offensiveScanning.passesReceived}
-            unit="Passes received"
-            aside={
-              <StatTiles
-                playIconUrl={playIconUrl}
-                items={[
-                  { label: "Scanned", value: scanningDone, tone: "green" },
-                  {
-                    label: "No scan",
-                    value: offensiveScanning.noOffensiveScanning,
-                    tone: "amber",
-                    detail: `${pct(offensiveScanning.noOffensiveScanning, offensiveScanning.passesReceived)}% of receptions`,
-                    href: scanningClip,
-                  },
-                ]}
-              />
-            }
-            footer={
-              <RateBar
-                label="Scanning rate"
-                value={pct(scanningDone, offensiveScanning.passesReceived)}
-                note={`${formatCount(scanningDone)} of ${formatCount(offensiveScanning.passesReceived)} with offensive scanning`}
-                segments={[
-                  { value: scanningDone, tone: "green" },
-                  { value: offensiveScanning.noOffensiveScanning, tone: "amber" },
-                ]}
-              />
-            }
-          />
+        <div className={`spdf-grid${offensiveScanning ? " spdf-grid--three" : " spdf-grid--two"}`}>
+          {offensiveScanning ? (
+            <Section
+              phase="build-up"
+              kicker="Scanning"
+              title="Offensive Scanning"
+              value={offensiveScanning.passesReceived}
+              unit="Passes received"
+              aside={
+                <StatTiles
+                  playIconUrl={playIconUrl}
+                  items={[
+                    { label: "Scanned", value: scanningDone, tone: "green" },
+                    {
+                      label: "No scan",
+                      value: offensiveScanning.noOffensiveScanning,
+                      tone: "amber",
+                      detail: `${pct(offensiveScanning.noOffensiveScanning, offensiveScanning.passesReceived)}% of receptions`,
+                      href: scanningClip,
+                    },
+                  ]}
+                />
+              }
+              footer={
+                <RateBar
+                  label="Scanning rate"
+                  value={pct(scanningDone, offensiveScanning.passesReceived)}
+                  note={`${formatCount(scanningDone)} of ${formatCount(offensiveScanning.passesReceived)} with offensive scanning`}
+                  segments={[
+                    { value: scanningDone, tone: "green" },
+                    { value: offensiveScanning.noOffensiveScanning, tone: "amber" },
+                  ]}
+                />
+              }
+            />
+          ) : null}
 
           <Section
             phase="build-up"

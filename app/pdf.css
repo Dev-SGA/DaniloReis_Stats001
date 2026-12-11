@@ -235,6 +235,10 @@
   min-height: 0;
 }
 
+.spdf-grid--two {
+  grid-template-rows: 1fr;
+}
+
 .spdf-grid--three .spdf-section:last-child {
   grid-column: 1 / -1;
 }

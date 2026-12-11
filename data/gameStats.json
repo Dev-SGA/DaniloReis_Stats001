@@ -66,6 +66,45 @@
           "url": "https://drive.google.com/file/d/1Fe6lHc4YzkSvf5QXBYv8-LQ7APjgwqoG/view?usp=drive_link"
         }
       ]
+    },
+    {
+      "id": "capital-city",
+      "label": "vs Capital City Soccer Club",
+      "shortLabel": "Capital City",
+      "logo": "/clubs/capital-city.png",
+      "minutes": 47,
+      "betweenLinesPassing": {
+        "passes": 26,
+        "betweenLines": 4,
+        "wrong": 1,
+        "videoLink": ""
+      },
+      "enteringBox": {
+        "total": 5,
+        "inOrganization": 3,
+        "inTransition": 2,
+        "organizationRightWing": 0
+      },
+      "videos": []
+    },
+    {
+      "id": "inter-atlanta",
+      "label": "vs Inter Atlanta FC",
+      "shortLabel": "Inter Atlanta",
+      "logo": "/clubs/inter-atlanta.png",
+      "betweenLinesPassing": {
+        "passes": 48,
+        "betweenLines": 6,
+        "wrong": 6,
+        "videoLink": ""
+      },
+      "enteringBox": {
+        "total": 1,
+        "inOrganization": 1,
+        "inTransition": 0,
+        "organizationRightWing": 0
+      },
+      "videos": []
     }
   ]
 }

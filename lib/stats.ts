@@ -33,7 +33,9 @@ export type MatchStats = {
   label: string;
   shortLabel: string;
   logo: string;
-  offensiveScanning: OffensiveScanning;
+  /** Minutes played, when shorter than a full match. */
+  minutes?: number;
+  offensiveScanning?: OffensiveScanning;
   betweenLinesPassing: BetweenLinesPassing;
   enteringBox: EnteringBox;
   videos?: MatchVideo[];
@@ -41,6 +43,8 @@ export type MatchStats = {
   games?: number;
   /** Season numbers divided by the games played. */
   perGame?: boolean;
+  /** Numbers projected to a full match (per-90). */
+  projected?: boolean;
 };
 
 export type StatsReport = {
@@ -62,7 +66,7 @@ export type GameStats = {
   meta: StatsReport["meta"] & { fileSlug: string };
   player: StatsReport["player"];
   opponentLogo: string;
-  offensiveScanning: OffensiveScanning;
+  offensiveScanning?: OffensiveScanning;
   betweenLinesPassing: BetweenLinesPassing;
   enteringBox: EnteringBox;
   videos?: MatchVideo[];
@@ -83,7 +87,7 @@ export function matchVideoClip(
 ): string | undefined {
   const fromList = clipUrl(match.videos, ...aliases)?.trim();
   if (fromList) return fromList;
-  const fallback = scope === "scanning" ? match.offensiveScanning.videoLink : match.betweenLinesPassing.videoLink;
+  const fallback = scope === "scanning" ? match.offensiveScanning?.videoLink ?? "" : match.betweenLinesPassing.videoLink;
   const trimmed = fallback.trim();
   return trimmed || undefined;
 }
@@ -101,6 +105,8 @@ export function perGame(total: number, games: number): string {
 
 export function seasonMatch(matches: MatchStats[]): MatchStats {
   const games = matches.length;
+  // Only aggregate scanning when every match recorded it — partial sums would mislead.
+  const everyMatchHasScanning = matches.every((match) => match.offensiveScanning);
 
   return {
     id: "season",
@@ -109,11 +115,13 @@ export function seasonMatch(matches: MatchStats[]): MatchStats {
     shortLabel: "Season",
     logo: "",
     games,
-    offensiveScanning: {
-      passesReceived: matches.reduce((sum, match) => sum + match.offensiveScanning.passesReceived, 0),
-      noOffensiveScanning: matches.reduce((sum, match) => sum + match.offensiveScanning.noOffensiveScanning, 0),
-      videoLink: "",
-    },
+    offensiveScanning: everyMatchHasScanning
+      ? {
+          passesReceived: matches.reduce((sum, match) => sum + (match.offensiveScanning?.passesReceived ?? 0), 0),
+          noOffensiveScanning: matches.reduce((sum, match) => sum + (match.offensiveScanning?.noOffensiveScanning ?? 0), 0),
+          videoLink: "",
+        }
+      : undefined,
     betweenLinesPassing: {
       passes: matches.reduce((sum, match) => sum + match.betweenLinesPassing.passes, 0),
       betweenLines: matches.reduce((sum, match) => sum + match.betweenLinesPassing.betweenLines, 0),
@@ -135,12 +143,28 @@ export function formatCount(value: number): string {
   return (Math.round(value * 10) / 10).toFixed(1).replace(/\.0$/, "");
 }
 
-function scaleNumbers<T>(value: T, factor: number): T {
-  if (typeof value === "number") return (value * factor) as T;
-  if (Array.isArray(value) || value === null || typeof value !== "object") return value;
+function scaleNumbers<T>(value: T, factor: number, round = false): T {
+  if (typeof value === "number") return (round ? Math.round(value * factor) : value * factor) as T;
+  if (Array.isArray(value)) {
+    return value.map((item) => scaleNumbers(item, factor, round)) as T;
+  }
+  if (value === null || typeof value !== "object") return value;
   return Object.fromEntries(
-    Object.entries(value as Record<string, unknown>).map(([key, item]) => [key, scaleNumbers(item, factor)]),
+    Object.entries(value as Record<string, unknown>).map(([key, item]) => [key, scaleNumbers(item, factor, round)]),
   ) as T;
+}
+
+/** Match numbers projected to a full game, based on the minutes actually played. */
+export function projectedMatch(match: MatchStats, targetMinutes = 90): MatchStats {
+  const factor = (match.minutes ?? targetMinutes) > 0 ? targetMinutes / (match.minutes ?? targetMinutes) : 1;
+
+  return {
+    ...match,
+    offensiveScanning: match.offensiveScanning ? scaleNumbers(match.offensiveScanning, factor, true) : undefined,
+    betweenLinesPassing: scaleNumbers(match.betweenLinesPassing, factor, true),
+    enteringBox: scaleNumbers(match.enteringBox, factor, true),
+    projected: true,
+  };
 }
 
 /** Season match with every absolute number divided by the games played. Shares stay the same. */
@@ -151,7 +175,7 @@ export function perGameMatch(season: MatchStats): MatchStats {
   return {
     ...season,
     label: "Season · Per game",
-    offensiveScanning: scaleNumbers(season.offensiveScanning, factor),
+    offensiveScanning: season.offensiveScanning ? scaleNumbers(season.offensiveScanning, factor) : undefined,
     betweenLinesPassing: scaleNumbers(season.betweenLinesPassing, factor),
     enteringBox: scaleNumbers(season.enteringBox, factor),
     perGame: true,
@@ -184,6 +208,7 @@ export type ProgressPoint = {
   /** Success rate in percent (0-100). */
   quality?: number;
   qualityDetail?: string;
+  minutes?: number;
 };
 
 export type ProgressMetric = {
@@ -202,27 +227,32 @@ export function progressMetrics(matches: MatchStats[]): ProgressMetric[] {
     label: match.label,
     shortLabel: match.shortLabel,
     logo: match.logo,
+    minutes: match.minutes,
   });
   const rate = (good: number, total: number) => (total > 0 ? (good / total) * 100 : 0);
+  // Scanning is only charted when every match recorded it — gaps would chart as misleading zeros.
+  const everyMatchHasScanning = matches.every((match) => match.offensiveScanning);
 
   const metrics: (ProgressMetric | null)[] = [
-    {
-      id: "scanning",
-      title: "Offensive Scanning",
-      phase: "build-up",
-      quantityLabel: "Passes received",
-      qualityLabel: "With scanning",
-      points: matches.map((match) => {
-        const { passesReceived, noOffensiveScanning } = match.offensiveScanning;
-        const scanned = passesReceived - noOffensiveScanning;
-        return {
-          ...base(match),
-          quantity: passesReceived,
-          quality: rate(scanned, passesReceived),
-          qualityDetail: `${scanned} of ${passesReceived} with scanning`,
-        };
-      }),
-    },
+    everyMatchHasScanning
+      ? {
+          id: "scanning",
+          title: "Offensive Scanning",
+          phase: "build-up",
+          quantityLabel: "Passes received",
+          qualityLabel: "With scanning",
+          points: matches.map((match) => {
+            const scanning = match.offensiveScanning ?? { passesReceived: 0, noOffensiveScanning: 0 };
+            const scanned = scanning.passesReceived - scanning.noOffensiveScanning;
+            return {
+              ...base(match),
+              quantity: scanning.passesReceived,
+              quality: rate(scanned, scanning.passesReceived),
+              qualityDetail: `${scanned} of ${scanning.passesReceived} with scanning`,
+            };
+          }),
+        }
+      : null,
     {
       id: "between-lines",
       title: "Between-Lines Passing",

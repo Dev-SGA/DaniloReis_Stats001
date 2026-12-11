@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AthleteProfileCard } from "@/components/AthleteProfileCard";
 import { ExportPdfButton } from "@/components/ExportPdfButton";
 import { ClipAnchor, ClipLegendLabel, ClipMetricTitle } from "@/components/ClipUi";
@@ -16,6 +16,7 @@ import {
   formatCount,
   matchVideoClip,
   perGameMatch,
+  projectedMatch,
   seasonMatch,
   toGameStats,
   type MatchStats,
@@ -206,8 +207,8 @@ function buildTopics(match: MatchStats): Topic[] {
         "Misplaced passes",
       );
 
-  const scanningDone = offensiveScanning.passesReceived - offensiveScanning.noOffensiveScanning;
-  const scanningRate = percent(scanningDone, offensiveScanning.passesReceived);
+  const scanningDone = offensiveScanning ? offensiveScanning.passesReceived - offensiveScanning.noOffensiveScanning : 0;
+  const scanningRate = offensiveScanning ? percent(scanningDone, offensiveScanning.passesReceived) : 0;
   const passTotal = betweenLinesPassing.passes;
   const betweenLinesPct = percent(betweenLinesPassing.betweenLines, passTotal);
   const completedPasses = passTotal - betweenLinesPassing.wrong;
@@ -215,58 +216,62 @@ function buildTopics(match: MatchStats): Topic[] {
   const hasPhaseData = enteringBox.inOrganization + enteringBox.inTransition > 0;
 
   const topics: Topic[] = [
-    {
-      id: "scanning",
-      kicker: "Scanning",
-      title: "Offensive Scanning",
-      phase: "build-up",
-      content: (
-        <>
-          <MetricFlow
-            items={[
-              <div key="received" className="metric-card metric-card--hero">
-                <ClipMetricTitle label="Passes received" href={scanningClip} />
-                {games ? (
-                  <CountLine value={offensiveScanning.passesReceived} unit="passes received" size="hero" />
-                ) : scanningClip ? (
-                  <ClipAnchor
-                    href={scanningClip}
-                    className="metric-card__value clip-link--value"
-                    ariaLabel="Open video: Offensive scanning"
-                  >
-                    {formatCount(offensiveScanning.passesReceived)}
-                  </ClipAnchor>
-                ) : (
-                  <span className="metric-card__value">{formatCount(offensiveScanning.passesReceived)}</span>
-                )}
-                <p className="metric-card__caption">
-                  {isSeason ? seasonCaption("passes received") : "Receptions tracked for offensive scanning"}
+    ...(offensiveScanning
+      ? [
+          {
+            id: "scanning",
+            kicker: "Scanning",
+            title: "Offensive Scanning",
+            phase: "build-up" as const,
+            content: (
+              <>
+                <MetricFlow
+                  items={[
+                    <div key="received" className="metric-card metric-card--hero">
+                      <ClipMetricTitle label="Passes received" href={scanningClip} />
+                      {games ? (
+                        <CountLine value={offensiveScanning.passesReceived} unit="passes received" size="hero" />
+                      ) : scanningClip ? (
+                        <ClipAnchor
+                          href={scanningClip}
+                          className="metric-card__value clip-link--value"
+                          ariaLabel="Open video: Offensive scanning"
+                        >
+                          {formatCount(offensiveScanning.passesReceived)}
+                        </ClipAnchor>
+                      ) : (
+                        <span className="metric-card__value">{formatCount(offensiveScanning.passesReceived)}</span>
+                      )}
+                      <p className="metric-card__caption">
+                        {isSeason ? seasonCaption("passes received") : "Receptions tracked for offensive scanning"}
+                      </p>
+                    </div>,
+                    <SplitMeter
+                      key="scanning"
+                      title="Offensive scanning"
+                      headline={`${formatCount(offensiveScanning.noOffensiveScanning)} of ${formatCount(
+                        offensiveScanning.passesReceived,
+                      )} · ${percent(offensiveScanning.noOffensiveScanning, offensiveScanning.passesReceived)}% without scan`}
+                      primary={scanningDone}
+                      secondary={offensiveScanning.noOffensiveScanning}
+                      primaryLabel="Scanned before receiving"
+                      secondaryLabel="No offensive scan"
+                      primaryTone="positive"
+                      secondaryTone="warn"
+                      secondaryHref={scanningClip}
+                      games={games}
+                      countUnit="receptions"
+                    />,
+                  ]}
+                />
+                <p className="metric-card__caption" style={{ marginTop: "0.75rem" }}>
+                  Scanning rate: {scanningRate}% ({formatCount(scanningDone)} of {formatCount(offensiveScanning.passesReceived)})
                 </p>
-              </div>,
-              <SplitMeter
-                key="scanning"
-                title="Offensive scanning"
-                headline={`${formatCount(offensiveScanning.noOffensiveScanning)} of ${formatCount(
-                  offensiveScanning.passesReceived,
-                )} · ${percent(offensiveScanning.noOffensiveScanning, offensiveScanning.passesReceived)}% without scan`}
-                primary={scanningDone}
-                secondary={offensiveScanning.noOffensiveScanning}
-                primaryLabel="Scanned before receiving"
-                secondaryLabel="No offensive scan"
-                primaryTone="positive"
-                secondaryTone="warn"
-                secondaryHref={scanningClip}
-                games={games}
-                countUnit="receptions"
-              />,
-            ]}
-          />
-          <p className="metric-card__caption" style={{ marginTop: "0.75rem" }}>
-            Scanning rate: {scanningRate}% ({formatCount(scanningDone)} of {formatCount(offensiveScanning.passesReceived)})
-          </p>
-        </>
-      ),
-    },
+              </>
+            ),
+          },
+        ]
+      : []),
     {
       id: "passing",
       kicker: "Passing",
@@ -388,13 +393,16 @@ export function GameStatsReport({ report }: GameStatsReportProps) {
   const initialMatchId = matches[0]?.id ?? "";
   const [matchId, setMatchId] = useState(initialMatchId);
   const match = options.find((item) => item.id === matchId) ?? options[0];
-  const exportStats = useMemo(() => toGameStats(report, match), [report, match]);
-  const topics = useMemo(() => buildTopics(match), [match]);
+  const [projected, setProjected] = useState(false);
+  useEffect(() => setProjected(false), [match.id]);
+  const displayMatch = match.minutes && projected ? projectedMatch(match) : match;
+  const exportStats = useMemo(() => toGameStats(report, displayMatch), [report, displayMatch]);
+  const topics = useMemo(() => buildTopics(displayMatch), [displayMatch]);
 
   return (
     <VideoLinksProvider
       key={match.id}
-      initialScanningVideoLink={match.offensiveScanning.videoLink}
+      initialScanningVideoLink={match.offensiveScanning?.videoLink ?? ""}
       initialPassingVideoLink={match.betweenLinesPassing.videoLink}
     >
       <SgaCornerBrand />
@@ -453,7 +461,12 @@ export function GameStatsReport({ report }: GameStatsReportProps) {
                   <MatchSwitcher matches={options} activeId={match.id} onChange={setMatchId}>
                     {match.id === "season" ? <SeasonModeToggle mode={seasonMode} onChange={setSeasonMode} /> : null}
                   </MatchSwitcher>
-                  <TopicsBoard topics={topics} />
+                  <TopicsBoard
+                    topics={topics}
+                    minutes={match.id === "season" ? undefined : match.minutes}
+                    projected={projected}
+                    onProjectedChange={setProjected}
+                  />
                 </>
               )}
             </div>
