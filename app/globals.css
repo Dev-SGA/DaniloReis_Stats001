@@ -1951,3 +1951,57 @@ body::before {
     padding: 8px;
   }
 }
+
+.heat-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.heat-mark {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid #f2c14e;
+  background: rgba(242, 193, 78, 0.28);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35), 0 0 10px rgba(242, 193, 78, 0.55);
+  pointer-events: auto;
+}
+
+.heat-mark--link {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  background: #f2c14e;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.heat-mark--link svg {
+  width: 10px;
+  height: 10px;
+  fill: #10151c;
+}
+
+.heat-mark--link:hover {
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+.bw-pitch .heat-mark {
+  width: 9px;
+  height: 9px;
+  border-width: 1.5px;
+}
+
+.bw-pitch .heat-mark--link {
+  width: 12px;
+  height: 12px;
+}
+
+.bw-pitch .heat-mark--link svg {
+  width: 7px;
+  height: 7px;
+}

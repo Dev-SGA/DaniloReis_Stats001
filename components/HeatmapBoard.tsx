@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { finalThirdCount, type Heatmap, type HeatPoint } from "@/lib/stats";
+import { finalThirdCount, markedCount, type Heatmap, type HeatPoint } from "@/lib/stats";
 
 type HeatMode = "all" | "first" | "second" | "late";
 
@@ -247,6 +247,35 @@ export function PitchLines({ theme = DEFAULT_HEAT_THEME }: { theme?: HeatThemeId
   );
 }
 
+/** Highlighted touches drawn over the heat layer; linked ones open their clip. */
+export function PitchMarkers({ points }: { points: HeatPoint[] }) {
+  const marked = points.filter((point) => point.marked);
+  if (!marked.length) return null;
+  return (
+    <div className="heat-marks">
+      {marked.map((point, index) => {
+        const style = { left: `${(point.x / FIELD_W) * 100}%`, top: `${(point.y / FIELD_H) * 100}%` };
+        return point.videoLink ? (
+          <a
+            key={index}
+            className="heat-mark heat-mark--link"
+            style={style}
+            href={point.videoLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-pdf-link
+            aria-label="Watch touch near the box"
+          >
+            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.4 2.4 L7.8 5 L3.4 7.6 Z" /></svg>
+          </a>
+        ) : (
+          <span key={index} className="heat-mark" style={style} aria-hidden="true" />
+        );
+      })}
+    </div>
+  );
+}
+
 /** Pitch outline plus the heat layer, painted synchronously so PDF capture never sees an empty canvas. */
 export function HeatmapPitch({
   points,
@@ -268,6 +297,7 @@ export function HeatmapPitch({
       <PitchGrass theme={theme} />
       <canvas ref={canvasRef} className="heatmap-pitch__layer" width={CANVAS_W} height={CANVAS_H} />
       <PitchLines theme={theme} />
+      <PitchMarkers points={points} />
     </div>
   );
 }
@@ -314,7 +344,7 @@ export function HeatmapBoard({
     <div className="heatmap-card">
       <div className="heatmap-card__toolbar">
         <span className="heatmap-card__count">
-          {empty ? "Coordinates pending" : `${points.length} touches · ${finalThirdCount(points)} final third`}
+          {empty ? "Coordinates pending" : `${points.length} touches · ${finalThirdCount(points)} final third${markedCount(points) ? ` · ${markedCount(points)} near the box` : ""}`}
         </span>
         {empty ? null : (
           <div className="match-nav__pills" role="group" aria-label="Heatmap period">
@@ -337,6 +367,7 @@ export function HeatmapBoard({
         <PitchGrass theme={theme} />
         <canvas ref={canvasRef} className="heatmap-pitch__layer" width={CANVAS_W} height={CANVAS_H} />
         <PitchLines theme={theme} />
+        <PitchMarkers points={points} />
         {empty ? (
           <div className="heatmap-pitch__empty">
             <strong>Heatmap coming soon</strong>

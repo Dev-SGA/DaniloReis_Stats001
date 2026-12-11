@@ -3,7 +3,15 @@ import gameStats from "@/data/gameStats.json";
 export type HeatPoint = {
   x: number;
   y: number;
+  /** Highlighted on the pitch (e.g. touches near the box). */
+  marked?: boolean;
+  /** Clip for a marked touch — makes the marker clickable. */
+  videoLink?: string;
 };
+
+export function markedCount(points: HeatPoint[]): number {
+  return points.filter((point) => point.marked).length;
+}
 
 /** Touches in the last third of the pitch (x from two thirds of the 120-wide field). */
 export function finalThirdCount(points: HeatPoint[]): number {
