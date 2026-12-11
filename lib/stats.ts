@@ -19,13 +19,6 @@ export function shotCount(points: HeatPoint[]): number {
   return points.filter((point) => point.shot).length;
 }
 
-/** "N finishing chances · M shots" suffix for heatmap counts, empty when unmarked. */
-export function chanceSummary(points: HeatPoint[]): string {
-  const chances = markedCount(points);
-  if (!chances) return "";
-  const shots = shotCount(points);
-  return ` · ${chances} finishing chance${chances === 1 ? "" : "s"}${shots ? ` · ${shots} shot${shots === 1 ? "" : "s"}` : ""}`;
-}
 
 /** Touches in the last third of the pitch (x from two thirds of the 120-wide field). */
 export function finalThirdCount(points: HeatPoint[]): number {

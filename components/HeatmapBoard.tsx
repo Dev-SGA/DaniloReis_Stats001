@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { chanceSummary, finalThirdCount, type Heatmap, type HeatPoint } from "@/lib/stats";
+import { finalThirdCount, markedCount, shotCount, type Heatmap, type HeatPoint } from "@/lib/stats";
 
 type HeatMode = "all" | "first" | "second" | "late";
 
@@ -247,31 +247,103 @@ export function PitchLines({ theme = DEFAULT_HEAT_THEME }: { theme?: HeatThemeId
   );
 }
 
-/** Highlighted touches drawn over the heat layer; linked ones open their clip. */
+/** Highlighted touches drawn over the heat layer; shots get a trajectory to goal, linked ones open their clip. */
 export function PitchMarkers({ points }: { points: HeatPoint[] }) {
   const marked = points.filter((point) => point.marked);
   if (!marked.length) return null;
+  const shots = marked.filter((point) => point.shot);
   return (
     <div className="heat-marks">
+      {shots.length ? (
+        <svg className="heat-shots" viewBox={`0 0 ${FIELD_W} ${FIELD_H}`} preserveAspectRatio="none" aria-hidden="true">
+          <line
+            className="heat-shots__goal"
+            x1={FIELD_W}
+            y1={FIELD_H / 2 - 4}
+            x2={FIELD_W}
+            y2={FIELD_H / 2 + 4}
+            vectorEffect="non-scaling-stroke"
+          />
+          {shots.map((point, index) => (
+            <line
+              key={index}
+              className="heat-shots__path"
+              x1={point.x}
+              y1={point.y}
+              x2={FIELD_W}
+              y2={FIELD_H / 2}
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+        </svg>
+      ) : null}
       {marked.map((point, index) => {
         const style = { left: `${(point.x / FIELD_W) * 100}%`, top: `${(point.y / FIELD_H) * 100}%` };
+        const kind = point.shot ? " heat-mark--shot" : "";
         return point.videoLink ? (
           <a
             key={index}
-            className={`heat-mark heat-mark--link${point.shot ? " heat-mark--shot" : ""}`}
+            className={`heat-mark heat-mark--link${kind}`}
             style={style}
             href={point.videoLink}
             target="_blank"
             rel="noopener noreferrer"
             data-pdf-link
-            aria-label="Watch touch near the box"
+            aria-label={point.shot ? "Watch shot" : "Watch finishing chance"}
           >
-            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.4 2.4 L7.8 5 L3.4 7.6 Z" /></svg>
+            <svg viewBox="0 0 10 10" aria-hidden="true">
+              <path d="M3.4 2.4 L7.8 5 L3.4 7.6 Z" />
+            </svg>
           </a>
         ) : (
-          <span key={index} className={`heat-mark${point.shot ? " heat-mark--shot" : ""}`} style={style} aria-hidden="true" />
+          <span key={index} className={`heat-mark${kind}`} style={style} aria-hidden="true" />
         );
       })}
+    </div>
+  );
+}
+
+/** Chance → shot funnel shown under the pitch whenever touches are marked. */
+export function ChancePanel({ points, compact = false }: { points: HeatPoint[]; compact?: boolean }) {
+  const chances = markedCount(points);
+  if (!chances) return null;
+  const shots = shotCount(points);
+  const rate = Math.round((shots / chances) * 100);
+  const tokens = [...points.filter((p) => p.marked && p.shot), ...points.filter((p) => p.marked && !p.shot)];
+  return (
+    <div className={`chance-panel${compact ? " chance-panel--compact" : ""}`}>
+      <div className="chance-panel__head">
+        <span className="chance-panel__kicker">Finishing chances</span>
+        <span className="chance-panel__rate">
+          <strong>{rate}%</strong> ended in a shot
+        </span>
+      </div>
+      <div className="chance-panel__body">
+        <div className="chance-panel__stat">
+          <strong>{chances}</strong>
+          <span>Chance{chances === 1 ? "" : "s"}</span>
+        </div>
+        <svg className="chance-panel__arrow" viewBox="0 0 26 10" aria-hidden="true">
+          <path d="M1 5h22M19 1.5 23 5l-4 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <div className="chance-panel__stat chance-panel__stat--shot">
+          <strong>{shots}</strong>
+          <span>Shot{shots === 1 ? "" : "s"}</span>
+        </div>
+        <div className="chance-panel__tokens" role="img" aria-label={`${shots} of ${chances} chances ended in a shot`}>
+          {tokens.map((point, index) => (
+            <span key={index} className={`chance-token${point.shot ? " chance-token--shot" : ""}`} />
+          ))}
+        </div>
+      </div>
+      <div className="chance-panel__legend">
+        <span>
+          <i className="chance-token" aria-hidden="true" /> Chance near the box
+        </span>
+        <span>
+          <i className="chance-token chance-token--shot" aria-hidden="true" /> Shot · dashed line to goal
+        </span>
+      </div>
     </div>
   );
 }
@@ -344,7 +416,7 @@ export function HeatmapBoard({
     <div className="heatmap-card">
       <div className="heatmap-card__toolbar">
         <span className="heatmap-card__count">
-          {empty ? "Coordinates pending" : `${points.length} touches · ${finalThirdCount(points)} final third${chanceSummary(points)}`}
+          {empty ? "Coordinates pending" : `${points.length} touches · ${finalThirdCount(points)} final third`}
         </span>
         {empty ? null : (
           <div className="match-nav__pills" role="group" aria-label="Heatmap period">
@@ -378,6 +450,7 @@ export function HeatmapBoard({
 
       {empty ? null : (
         <>
+          <ChancePanel points={points} />
           <div className="heatmap-thirds" role="img" aria-label={thirds.map((t) => `${t.label}: ${t.value}`).join(". ")}>
             {thirds.map((third) => {
               const share = points.length ? Math.round((third.value / points.length) * 100) : 0;

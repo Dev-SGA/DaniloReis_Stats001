@@ -1952,10 +1952,35 @@ body::before {
   }
 }
 
+
 .heat-marks {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+
+.heat-shots {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.heat-shots__path {
+  stroke: #ffffff;
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 3px rgba(242, 193, 78, 0.9));
+}
+
+.heat-shots__goal {
+  stroke: #f2c14e;
+  stroke-width: 5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px rgba(242, 193, 78, 0.9));
 }
 
 .heat-mark {
@@ -1965,9 +1990,38 @@ body::before {
   transform: translate(-50%, -50%);
   border-radius: 50%;
   border: 2px solid #f2c14e;
-  background: rgba(242, 193, 78, 0.28);
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35), 0 0 10px rgba(242, 193, 78, 0.55);
+  background: rgba(242, 193, 78, 0.22);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35), 0 0 10px rgba(242, 193, 78, 0.45);
   pointer-events: auto;
+}
+
+.heat-mark--shot {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #ffffff;
+  background: radial-gradient(circle, #10151c 0 22%, #f2c14e 24% 100%);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.4), 0 0 14px rgba(242, 193, 78, 0.9);
+  z-index: 1;
+}
+
+.heat-mark--shot::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 2px solid rgba(242, 193, 78, 0.8);
+  animation: heat-pulse 1.8s ease-out infinite;
+}
+
+@keyframes heat-pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
 }
 
 .heat-mark--link {
@@ -1978,6 +2032,12 @@ body::before {
   background: #f2c14e;
   cursor: pointer;
   transition: transform 0.15s ease;
+}
+
+.heat-mark--link.heat-mark--shot {
+  width: 22px;
+  height: 22px;
+  background: #f2c14e;
 }
 
 .heat-mark--link svg {
@@ -1996,6 +2056,15 @@ body::before {
   border-width: 1.5px;
 }
 
+.bw-pitch .heat-mark--shot {
+  width: 11px;
+  height: 11px;
+}
+
+.bw-pitch .heat-mark--shot::after {
+  display: none;
+}
+
 .bw-pitch .heat-mark--link {
   width: 12px;
   height: 12px;
@@ -2006,12 +2075,143 @@ body::before {
   height: 7px;
 }
 
-.heat-mark--shot {
-  border-color: #ffffff;
-  background: #f2c14e;
-  box-shadow: 0 0 0 2px rgba(242, 193, 78, 0.85), 0 0 12px rgba(242, 193, 78, 0.8);
+.bw-pitch .heat-shots__path {
+  stroke-width: 1.1;
+  stroke-dasharray: 3 3;
 }
 
-.bw-pitch .heat-mark--shot {
-  border-width: 1.5px;
+.bw-pitch .heat-shots__goal {
+  stroke-width: 3;
+}
+
+.chance-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(242, 193, 78, 0.35);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, rgba(242, 193, 78, 0.12), rgba(242, 193, 78, 0.02) 60%);
+}
+
+.chance-panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chance-panel__kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f2c14e;
+}
+
+.chance-panel__rate {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-faint);
+}
+
+.chance-panel__rate strong {
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.chance-panel__body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.chance-panel__stat {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.chance-panel__stat strong {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.chance-panel__stat span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.chance-panel__stat--shot strong {
+  color: #f2c14e;
+}
+
+.chance-panel__arrow {
+  width: 26px;
+  height: 10px;
+  color: rgba(242, 193, 78, 0.7);
+}
+
+.chance-panel__tokens {
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.chance-token {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #f2c14e;
+  background: rgba(242, 193, 78, 0.18);
+  flex: none;
+}
+
+.chance-token--shot {
+  border-color: #ffffff;
+  background: radial-gradient(circle, #10151c 0 22%, #f2c14e 24% 100%);
+  box-shadow: 0 0 8px rgba(242, 193, 78, 0.8);
+}
+
+.chance-panel__legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-faint);
+}
+
+.chance-panel__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chance-panel__legend .chance-token {
+  width: 10px;
+  height: 10px;
+}
+
+.chance-panel--compact {
+  margin-top: 8px;
+  padding: 8px 12px;
+  gap: 6px;
+}
+
+.chance-panel--compact .chance-panel__body {
+  gap: 10px;
+}
+
+.chance-panel--compact .chance-panel__stat strong {
+  font-size: 20px;
 }

@@ -135,7 +135,8 @@
           {
             "x": 98.9,
             "y": 49.31,
-            "marked": true
+            "marked": true,
+            "shot": true
           },
           {
             "x": 52.19,
