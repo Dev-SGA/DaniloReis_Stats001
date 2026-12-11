@@ -345,7 +345,8 @@
             "x": 99.9,
             "y": 40.33,
             "marked": true,
-            "videoLink": "https://drive.google.com/file/d/1O98rE7qzGPJQfZea6w7K0M0lEGVh64K1/view?usp=drive_link"
+            "videoLink": "https://drive.google.com/file/d/1O98rE7qzGPJQfZea6w7K0M0lEGVh64K1/view?usp=drive_link",
+            "shot": true
           },
           {
             "x": 44.21,
@@ -393,7 +394,6 @@
             "x": 103.22,
             "y": 36.01,
             "marked": true,
-            "shot": true,
             "videoLink": "https://drive.google.com/file/d/1340raApcNQxEpjAnvzNypqK4IMExmCdx/view?usp=drive_link"
           },
           {
