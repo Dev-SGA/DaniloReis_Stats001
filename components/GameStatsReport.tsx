@@ -10,6 +10,7 @@ import { MetricFlow } from "@/components/MetricFlow";
 import { SgaBrand } from "@/components/SgaBrand";
 import { SgaCornerBrand } from "@/components/SgaCornerBrand";
 import { TopicsBoard, type Topic } from "@/components/TopicsBoard";
+import { HeatmapBoard } from "@/components/HeatmapBoard";
 import { ProgressView } from "@/components/ProgressView";
 import { BRAND } from "@/lib/brand";
 import {
@@ -377,6 +378,17 @@ function buildTopics(match: MatchStats): Topic[] {
         </>
       ),
     },
+    ...(match.heatmap && match.heatmap.firstHalf.length + match.heatmap.secondHalf.length > 0
+      ? [
+          {
+            id: "heatmap",
+            kicker: "Positioning",
+            title: "Heatmap",
+            phase: "build-up" as const,
+            content: <HeatmapBoard heatmap={match.heatmap} />,
+          },
+        ]
+      : []),
   ];
 
   return topics;

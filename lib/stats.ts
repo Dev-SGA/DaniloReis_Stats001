@@ -1,5 +1,25 @@
 import gameStats from "@/data/gameStats.json";
 
+export type HeatPoint = {
+  x: number;
+  y: number;
+};
+
+/** Touches in the last third of the pitch (x from two thirds of the 120-wide field). */
+export function finalThirdCount(points: HeatPoint[]): number {
+  return points.filter((point) => point.x >= 80).length;
+}
+
+export type Heatmap = {
+  firstHalf: HeatPoint[];
+  secondHalf: HeatPoint[];
+  /** Optional annotation rendered under the heatmap (e.g. position change). */
+  note?: string;
+  /** Index in secondHalf where the late phase starts (enables the extra heatmap mode). */
+  lateFrom?: number;
+  lateLabel?: string;
+};
+
 export type OffensiveScanning = {
   passesReceived: number;
   noOffensiveScanning: number;
@@ -40,6 +60,7 @@ export type MatchStats = {
   offensiveScanning?: OffensiveScanning;
   betweenLinesPassing: BetweenLinesPassing;
   enteringBox: EnteringBox;
+  heatmap?: Heatmap;
   videos?: MatchVideo[];
   /** Set on season aggregate — number of matches rolled up. */
   games?: number;
@@ -71,6 +92,7 @@ export type GameStats = {
   offensiveScanning?: OffensiveScanning;
   betweenLinesPassing: BetweenLinesPassing;
   enteringBox: EnteringBox;
+  heatmap?: Heatmap;
   videos?: MatchVideo[];
   games?: number;
 };
@@ -136,6 +158,11 @@ export function seasonMatch(matches: MatchStats[]): MatchStats {
       inTransition: matches.reduce((sum, match) => sum + match.enteringBox.inTransition, 0),
       organizationRightWing: matches.reduce((sum, match) => sum + match.enteringBox.organizationRightWing, 0),
     },
+    heatmap: (() => {
+      const firstHalf = matches.flatMap((match) => match.heatmap?.firstHalf ?? []);
+      const secondHalf = matches.flatMap((match) => match.heatmap?.secondHalf ?? []);
+      return firstHalf.length + secondHalf.length > 0 ? { firstHalf, secondHalf } : undefined;
+    })(),
   };
 }
 
@@ -196,6 +223,7 @@ export function toGameStats(report: StatsReport, match: MatchStats): GameStats {
     offensiveScanning: match.offensiveScanning,
     betweenLinesPassing: match.betweenLinesPassing,
     enteringBox: match.enteringBox,
+    heatmap: match.heatmap,
     videos: match.videos,
     games: match.games,
   };

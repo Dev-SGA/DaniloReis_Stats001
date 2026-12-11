@@ -1,5 +1,6 @@
+import { HeatmapPitch } from "@/components/HeatmapBoard";
 import { BRAND } from "@/lib/brand";
-import { clipUrl, formatCount, type GameStats } from "@/lib/stats";
+import { clipUrl, finalThirdCount, formatCount, type GameStats, type Heatmap } from "@/lib/stats";
 
 type StatsGamePdfSheetProps = {
   stats: GameStats;
@@ -144,6 +145,40 @@ function Section({
         <div className="spdf-section__aside">{aside}</div>
       </div>
       {footer ? <div className="spdf-section__footer">{footer}</div> : null}
+    </section>
+  );
+}
+
+function HeatmapCard({ heatmap }: { heatmap: Heatmap }) {
+  const all = [...heatmap.firstHalf, ...heatmap.secondHalf];
+  const periods = [
+    { label: "All", points: all },
+    { label: "1st H", points: heatmap.firstHalf },
+    { label: "2nd H", points: heatmap.secondHalf },
+  ];
+
+  return (
+    <section className="bw-card bw-card--map">
+      <div className="bw-card__head">
+        <h3 className="bw-card__title">Heatmap</h3>
+        <span className="bw-badge">
+          {all.length} touches · {finalThirdCount(all)} final third
+        </span>
+      </div>
+      <div className="bw-maps">
+        {periods.map((period) => (
+          <figure key={period.label} className="bw-map">
+            <HeatmapPitch points={period.points} className="bw-pitch" />
+            <figcaption className="bw-map__caption">
+              <strong>{period.label}</strong>
+              <span>
+                {period.points.length} touches · {finalThirdCount(period.points)} final third
+              </span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      {heatmap.note ? <p className="bw-map-note">{heatmap.note}</p> : null}
     </section>
   );
 }
@@ -310,6 +345,10 @@ export function StatsGamePdfSheet({
             }
           />
         </div>
+
+        {stats.heatmap && stats.heatmap.firstHalf.length + stats.heatmap.secondHalf.length > 0 ? (
+          <HeatmapCard heatmap={stats.heatmap} />
+        ) : null}
 
         <footer className="spdf-foot">
           <span>{BRAND.name}</span>
