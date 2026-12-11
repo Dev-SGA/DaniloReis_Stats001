@@ -88,7 +88,8 @@
   width: 268px;
   height: 330px;
   margin-top: 34px;
-  border-radius: 10px;
+  border-radius: 12px;
+  border: 1px solid #12405f;
   background-color: #0d3350;
   background-position: center top;
   background-repeat: no-repeat;
@@ -121,17 +122,19 @@
 .spdf-side__club {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 6px 0 0;
-  font-size: 16px;
+  gap: 10px;
+  margin: 10px 0 0;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.25;
   color: #b7c9d6;
 }
 
 .spdf-side__club-logo {
   display: block;
+  flex: none;
   width: auto;
-  height: 26px;
+  height: 30px;
 }
 
 .spdf-play {
@@ -207,40 +210,84 @@
 .spdf-head__match {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  padding: 8px 16px 8px 8px;
+  border: 1px solid #d9e5ee;
+  border-radius: 10px;
+  background: #f5f9fc;
+}
+
+.spdf-head__crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #e3eaf0;
 }
 
 .spdf-head__logo {
   display: block;
   width: auto;
-  height: 28px;
+  max-width: 34px;
+  height: 34px;
 }
 
-.spdf-head__meta {
+.spdf-head__match-text {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
   gap: 2px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #6b8192;
+  text-align: right;
+}
+
+.spdf-head__context {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #297cc1;
+}
+
+.spdf-head__opponent {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #072334;
 }
 
 .spdf-grid {
   display: grid;
   flex: 1 1 auto;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+  /* Rows size to their content first; leftover height is shared between them. */
+  grid-template-rows: auto auto;
   gap: 16px 20px;
   min-height: 0;
+  margin: 18px 0 14px;
 }
 
+/* Two topics: stack them full width so tiles and bars have room to breathe. */
 .spdf-grid--two {
-  grid-template-rows: 1fr;
+  grid-template-columns: 1fr;
 }
 
 .spdf-grid--three .spdf-section:last-child {
   grid-column: 1 / -1;
+}
+
+.spdf-grid--three .spdf-section:not(:last-child) .spdf-section__body {
+  gap: 14px;
+}
+
+.spdf-grid--three .spdf-section:not(:last-child) .spdf-section__kpi {
+  flex-basis: 100px;
+  padding-right: 14px;
+}
+
+.spdf-grid--three .spdf-section:not(:last-child) .spdf-stat {
+  padding: 9px 10px 8px;
 }
 
 .spdf-grid--four .spdf-section:last-child {
@@ -250,14 +297,16 @@
 .spdf-section {
   display: flex;
   flex-direction: column;
-  padding: 18px 20px 16px;
-  border-radius: 8px;
+  padding: 16px 20px 16px;
+  border-radius: 10px;
   min-height: 0;
+  overflow: hidden;
 }
 
 .spdf-section--build-up {
-  background: #eef6fc;
+  background: #f1f7fc;
   border: 1px solid #d4e8f7;
+  border-top: 3px solid #297cc1;
 }
 
 .spdf-section--defensive {
@@ -304,13 +353,13 @@
   display: flex;
   align-items: center;
   gap: 22px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .spdf-section__kpi {
   display: flex;
   flex-direction: column;
-  flex: 0 0 118px;
+  flex: 0 0 128px;
   padding-right: 22px;
   border-right: 1px solid #d4dee7;
 }
@@ -319,7 +368,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 50px;
+  font-size: 54px;
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.02em;
@@ -343,7 +392,7 @@
 
 .spdf-section__footer {
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: 10px;
 }
 
 .spdf-stats {
@@ -359,14 +408,16 @@
   flex-direction: column;
   flex: 1 1 0;
   min-width: 0;
-  padding: 8px 10px 7px;
+  padding: 9px 12px 8px;
   border: 1px solid #dde3e8;
-  border-radius: 6px;
+  border-radius: 8px;
   background: #ffffff;
 }
 
 .spdf-stat__value {
-  font-size: 24px;
+  display: flex;
+  align-items: center;
+  font-size: 26px;
   font-weight: 800;
   line-height: 1;
   color: #072334;
@@ -398,7 +449,7 @@
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  white-space: nowrap;
+  line-height: 1.25;
   color: #6b8192;
 }
 
@@ -462,7 +513,7 @@
 .spdf-rate__track {
   display: flex;
   gap: 2px;
-  height: 7px;
+  height: 8px;
   border-radius: 999px;
   background: #e3eaf0;
   overflow: hidden;
@@ -585,108 +636,33 @@
   color: #8a9dab;
 }
 
-/* ---------- Heatmap card (ported from Blake Wilson PDF) ---------- */
-
-.bw-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  padding: 14px 16px 14px;
-  border: 1px solid #d9e5ee;
-  border-top-width: 4px;
-  border-radius: 12px;
-  background: #f1f6fa;
-}
-
-.bw-card--map {
-  flex: 0 0 auto;
-  margin-top: 16px;
-  border-top-color: #072334;
-}
-
-.bw-card__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.bw-card__title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #072334;
-}
-
-.bw-badge {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: #dcebf8;
-  font-size: 11px;
-  font-weight: 800;
-  white-space: nowrap;
-  color: #1e5f94;
-}
-
-.bw-maps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.bw-map {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0;
-  min-width: 0;
-}
-
-.bw-pitch {
-  position: relative;
-  width: 100%;
-  height: 150px;
-  border-radius: 8px;
-  background: #1d3a2a;
-  overflow: hidden;
-}
-
-.bw-map__caption {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font-size: 11px;
-  font-weight: 600;
-  color: #6b8192;
-}
-
-.bw-map__caption strong {
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #072334;
-}
-
-.bw-map-note {
-  margin: 8px 0 0;
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  color: #8fa4b8;
-}
-
 .spdf-foot {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
   gap: 16px;
-  padding-top: 14px;
+  margin-top: auto;
+  padding-top: 12px;
   border-top: 1px solid #e3eaf0;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: #8a9dab;
+}
+
+.spdf-foot__brand {
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #297cc1;
+}
+
+.spdf-foot__page {
+  margin-left: auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #072334;
+  font-weight: 700;
+  color: #ffffff;
 }
 
 .spdf-stat__links {
@@ -754,4 +730,274 @@
   height: 6px;
   border-radius: 2px;
   background: #297cc1;
+}
+
+/* ---------- Page 2: touch map ---------- */
+
+.spdf-heat {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 20px 0 16px;
+  min-height: 0;
+}
+
+.spdf-heat__maps {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.spdf-heat__halves {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.spdf-pitch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+/* Pitches keep the 120 x 80 (3:2) field ratio so the heat layer is never stretched. */
+.spdf-pitch__field {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.spdf-pitch--lg .spdf-pitch__field {
+  width: 540px;
+  height: 360px;
+}
+
+.spdf-pitch--sm .spdf-pitch__field {
+  width: 252px;
+  height: 168px;
+}
+
+.spdf-pitch--lg .heat-mark {
+  width: 13px;
+  height: 13px;
+  border-width: 2px;
+}
+
+.spdf-pitch--lg .heat-mark--shot {
+  width: 16px;
+  height: 16px;
+}
+
+.spdf-pitch--lg .heat-mark--link {
+  width: 17px;
+  height: 17px;
+}
+
+.spdf-pitch--lg .heat-mark--link svg {
+  width: 9px;
+  height: 9px;
+}
+
+.spdf-pitch__caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b8192;
+}
+
+.spdf-pitch__caption strong {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #072334;
+}
+
+.spdf-heat__insights {
+  display: flex;
+  gap: 20px;
+}
+
+.spdf-thirds,
+.spdf-chances {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+}
+
+.spdf-thirds {
+  border: 1px solid #d9e5ee;
+  background: #f5f9fc;
+}
+
+.spdf-thirds__title,
+.spdf-chances__title {
+  margin: 0 0 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #044f80;
+}
+
+.spdf-thirds__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spdf-thirds__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.spdf-thirds__label {
+  flex: 0 0 96px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #56697a;
+}
+
+.spdf-thirds__track {
+  flex: 1 1 auto;
+  height: 8px;
+  border-radius: 999px;
+  background: #e3eaf0;
+  overflow: hidden;
+}
+
+.spdf-thirds__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #b3c0cb;
+}
+
+.spdf-thirds__row--mid .spdf-thirds__fill {
+  background: #6fa8d8;
+}
+
+.spdf-thirds__row--fin .spdf-thirds__fill {
+  background: #297cc1;
+}
+
+.spdf-thirds__value {
+  flex: 0 0 58px;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: right;
+  color: #8a9dab;
+}
+
+.spdf-thirds__value strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: #072334;
+}
+
+.spdf-chances {
+  background: #072334;
+  color: #ffffff;
+}
+
+.spdf-chances__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.spdf-chances__title {
+  color: #f2c14e;
+}
+
+.spdf-chances__rate {
+  font-size: 11px;
+  font-weight: 600;
+  color: #9fb4c4;
+}
+
+.spdf-chances__rate strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.spdf-chances__body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.spdf-chances__stat {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9fb4c4;
+}
+
+.spdf-chances__stat strong {
+  margin-right: 4px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: #ffffff;
+}
+
+.spdf-chances__stat--shot strong {
+  color: #f2c14e;
+}
+
+.spdf-chances__arrow {
+  width: 26px;
+  height: 10px;
+  color: #f2c14e;
+}
+
+.spdf-chances__legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #9fb4c4;
+}
+
+.spdf-chances__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.spdf-token {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #f2c14e;
+  border-radius: 50%;
+  background: #3a3a1f;
+}
+
+.spdf-token--shot {
+  border-color: #ffffff;
+  background: #f2c14e;
+}
+
+.spdf-heat__note {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #8fa4b8;
 }

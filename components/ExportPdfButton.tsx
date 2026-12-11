@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 import { StatsGamePdfSheet } from "@/components/StatsGamePdfSheet";
 import { useVideoLinks } from "@/components/VideoLinksContext";
 import { BRAND } from "@/lib/brand";
-import { exportStatsSlideToPdf } from "@/lib/exportPdf";
+import { exportStatsSlidesToPdf } from "@/lib/exportPdf";
 import type { GameStats } from "@/lib/stats";
 
 type ExportPdfButtonProps = {
@@ -44,8 +44,8 @@ export function ExportPdfButton({ stats }: ExportPdfButtonProps) {
         requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
       });
 
-      const sheet = host.querySelector(".stats-pdf");
-      if (!(sheet instanceof HTMLElement)) {
+      const slides = Array.from(host.querySelectorAll<HTMLElement>(".stats-pdf"));
+      if (!slides.length) {
         throw new Error("Could not prepare the PDF layout.");
       }
 
@@ -56,7 +56,7 @@ export function ExportPdfButton({ stats }: ExportPdfButtonProps) {
         .replace(/^-|-$/g, "");
       const session = stats.meta.fileSlug?.trim() || stats.meta.session?.trim() || "001";
 
-      await exportStatsSlideToPdf(sheet, `${safeName || "athlete"}-stats-${session}.pdf`);
+      await exportStatsSlidesToPdf(slides, `${safeName || "athlete"}-stats-${session}.pdf`);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "PDF export failed.");
     } finally {

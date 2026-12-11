@@ -1,6 +1,16 @@
-import { ChancePanel, HeatmapPitch } from "@/components/HeatmapBoard";
+import { HeatmapPitch } from "@/components/HeatmapBoard";
 import { BRAND } from "@/lib/brand";
-import { betweenLinesClipList, clipUrl, finalThirdCount, formatCount, type GameStats, type Heatmap } from "@/lib/stats";
+import {
+  betweenLinesClipList,
+  clipUrl,
+  finalThirdCount,
+  formatCount,
+  markedCount,
+  shotCount,
+  type GameStats,
+  type Heatmap,
+  type HeatPoint,
+} from "@/lib/stats";
 
 type StatsGamePdfSheetProps = {
   stats: GameStats;
@@ -180,38 +190,98 @@ function Section({
   );
 }
 
-function HeatmapCard({ heatmap }: { heatmap: Heatmap }) {
-  const all = [...heatmap.firstHalf, ...heatmap.secondHalf];
-  const periods = [
-    { label: "All", points: all },
-    { label: "1st H", points: heatmap.firstHalf },
-    { label: "2nd H", points: heatmap.secondHalf },
+function thirdsOf(points: HeatPoint[]) {
+  return [
+    { id: "def", label: "Defensive third", value: points.filter((p) => p.x < 40).length },
+    { id: "mid", label: "Middle third", value: points.filter((p) => p.x >= 40 && p.x < 80).length },
+    { id: "fin", label: "Final third", value: points.filter((p) => p.x >= 80).length },
   ];
+}
+
+function PitchFigure({ label, points, size }: { label: string; points: HeatPoint[]; size: "lg" | "sm" }) {
+  return (
+    <figure className={`spdf-pitch spdf-pitch--${size}`}>
+      <HeatmapPitch points={points} className="bw-pitch spdf-pitch__field" />
+      <figcaption className="spdf-pitch__caption">
+        <strong>{label}</strong>
+        <span>
+          {points.length} touches · {finalThirdCount(points)} final third
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function HeatmapPage({ heatmap }: { heatmap: Heatmap }) {
+  const all = [...heatmap.firstHalf, ...heatmap.secondHalf];
+  const thirds = thirdsOf(all);
+  const chances = markedCount(all);
+  const shots = shotCount(all);
 
   return (
-    <section className="bw-card bw-card--map">
-      <div className="bw-card__head">
-        <h3 className="bw-card__title">Heatmap</h3>
-        <span className="bw-badge">
-          {all.length} touches · {finalThirdCount(all)} final third
-        </span>
+    <div className="spdf-heat">
+      <div className="spdf-heat__maps">
+        <PitchFigure label="Full match" points={all} size="lg" />
+        <div className="spdf-heat__halves">
+          <PitchFigure label="1st half" points={heatmap.firstHalf} size="sm" />
+          <PitchFigure label="2nd half" points={heatmap.secondHalf} size="sm" />
+        </div>
       </div>
-      <div className="bw-maps">
-        {periods.map((period) => (
-          <figure key={period.label} className="bw-map">
-            <HeatmapPitch points={period.points} className="bw-pitch" />
-            <figcaption className="bw-map__caption">
-              <strong>{period.label}</strong>
-              <span>
-                {period.points.length} touches · {finalThirdCount(period.points)} final third
+
+      <div className="spdf-heat__insights">
+        <section className="spdf-thirds">
+          <p className="spdf-thirds__title">Touches by zone</p>
+          <ul className="spdf-thirds__list">
+            {thirds.map((third) => {
+              const share = pct(third.value, all.length);
+              return (
+                <li key={third.id} className={`spdf-thirds__row spdf-thirds__row--${third.id}`}>
+                  <span className="spdf-thirds__label">{third.label}</span>
+                  <span className="spdf-thirds__track">
+                    <span className="spdf-thirds__fill" style={{ width: `${Math.max(share, 2)}%` }} />
+                  </span>
+                  <span className="spdf-thirds__value">
+                    <strong>{share}%</strong> · {third.value}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        {chances > 0 ? (
+          <section className="spdf-chances">
+            <div className="spdf-chances__head">
+              <p className="spdf-chances__title">Finishing chances</p>
+              <span className="spdf-chances__rate">
+                <strong>{pct(shots, chances)}%</strong> ended in a shot
               </span>
-            </figcaption>
-          </figure>
-        ))}
+            </div>
+            <div className="spdf-chances__body">
+              <span className="spdf-chances__stat">
+                <strong>{chances}</strong> chance{chances === 1 ? "" : "s"}
+              </span>
+              <svg className="spdf-chances__arrow" viewBox="0 0 26 10" aria-hidden="true">
+                <path d="M1 5h22M19 1.5 23 5l-4 3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="spdf-chances__stat spdf-chances__stat--shot">
+                <strong>{shots}</strong> shot{shots === 1 ? "" : "s"}
+              </span>
+            </div>
+            <div className="spdf-chances__legend">
+              <span>
+                <i className="spdf-token" aria-hidden="true" /> Chance near the box
+              </span>
+              <span>
+                <i className="spdf-token spdf-token--shot" aria-hidden="true" /> Shot · dashed line to goal
+              </span>
+            </div>
+          </section>
+        ) : null}
       </div>
-      <ChancePanel points={all} compact />
-      {heatmap.note ? <p className="bw-map-note">{heatmap.note}</p> : null}
-    </section>
+
+      {heatmap.note ? <p className="spdf-heat__note">{heatmap.note}</p> : null}
+    </div>
   );
 }
 
@@ -244,156 +314,185 @@ export function StatsGamePdfSheet({
     });
   }
 
+  const heatmap = stats.heatmap && stats.heatmap.firstHalf.length + stats.heatmap.secondHalf.length > 0 ? stats.heatmap : undefined;
+  const pageCount = heatmap ? 2 : 1;
+  const isSeason = typeof stats.games === "number";
+  const context = isSeason ? `${stats.games} match${stats.games === 1 ? "" : "es"}` : "Match report";
+
+  const side = (
+    <aside className="spdf-side">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={logoUrl} alt="" className="spdf-side__logo" />
+      <div className="spdf-side__photo" data-pdf-bg={photoUrl} style={{ backgroundImage: `url(${photoUrl})` }} />
+      <div className="spdf-side__identity">
+        <p className="spdf-side__label">Athlete</p>
+        <h2 className="spdf-side__name">{player.name}</h2>
+        <p className="spdf-side__club">
+          {clubLogoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={clubLogoUrl} alt="" className="spdf-side__club-logo" />
+          ) : null}
+          <span>{player.club}</span>
+        </p>
+      </div>
+      <p className="spdf-side__slogan">{BRAND.slogan}</p>
+    </aside>
+  );
+
+  const header = (title: string) => (
+    <header className="spdf-head">
+      <div>
+        <p className="spdf-head__eyebrow">{BRAND.legal}</p>
+        <h1 className="spdf-head__title">{title}</h1>
+      </div>
+      <div className="spdf-head__match">
+        {opponentLogoUrl ? (
+          <span className="spdf-head__crest">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={opponentLogoUrl} alt="" className="spdf-head__logo" />
+          </span>
+        ) : null}
+        <span className="spdf-head__match-text">
+          <span className="spdf-head__context">{context}</span>
+          <strong className="spdf-head__opponent">{meta.subtitle}</strong>
+        </span>
+      </div>
+    </header>
+  );
+
+  const footer = (page: number) => (
+    <footer className="spdf-foot">
+      <span className="spdf-foot__brand">{BRAND.name}</span>
+      <span>
+        {player.name} · {meta.subtitle}
+      </span>
+      <span className="spdf-foot__page">
+        {page} / {pageCount}
+      </span>
+    </footer>
+  );
+
   return (
-    <article className="stats-pdf" aria-hidden="true">
-      <aside className="spdf-side">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logoUrl} alt="" className="spdf-side__logo" />
-        <div className="spdf-side__photo" data-pdf-bg={photoUrl} style={{ backgroundImage: `url(${photoUrl})` }} />
-        <div className="spdf-side__identity">
-          <p className="spdf-side__label">Athlete</p>
-          <h2 className="spdf-side__name">{player.name}</h2>
-          <p className="spdf-side__club">
-            {clubLogoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={clubLogoUrl} alt="" className="spdf-side__club-logo" />
+    <div className="stats-pdf-pages">
+      <article className="stats-pdf" aria-hidden="true">
+        {side}
+        <div className="spdf-main">
+          {header(meta.title)}
+          <div className={`spdf-grid${offensiveScanning ? " spdf-grid--three" : " spdf-grid--two"}`}>
+            {offensiveScanning ? (
+              <Section
+                phase="build-up"
+                kicker="Scanning"
+                title="Offensive Scanning"
+                value={offensiveScanning.passesReceived}
+                unit="Passes received"
+                aside={
+                  <StatTiles
+                    playIconUrl={playIconUrl}
+                    items={[
+                      { label: "Scanned", value: scanningDone, tone: "green" },
+                      {
+                        label: "No scan",
+                        value: offensiveScanning.noOffensiveScanning,
+                        tone: "amber",
+                        detail: `${pct(offensiveScanning.noOffensiveScanning, offensiveScanning.passesReceived)}% of receptions`,
+                        href: scanningClip,
+                      },
+                    ]}
+                  />
+                }
+                footer={
+                  <RateBar
+                    label="Scanning rate"
+                    value={pct(scanningDone, offensiveScanning.passesReceived)}
+                    note={`${formatCount(scanningDone)} of ${formatCount(offensiveScanning.passesReceived)} with offensive scanning`}
+                    segments={[
+                      { value: scanningDone, tone: "green" },
+                      { value: offensiveScanning.noOffensiveScanning, tone: "amber" },
+                    ]}
+                  />
+                }
+              />
             ) : null}
-            {player.club}
-          </p>
-        </div>
-        <p className="spdf-side__slogan">{BRAND.slogan}</p>
-      </aside>
 
-      <div className="spdf-main">
-        <header className="spdf-head">
-          <div>
-            <p className="spdf-head__eyebrow">{BRAND.legal}</p>
-            <h1 className="spdf-head__title">{meta.title}</h1>
-          </div>
-          <div className="spdf-head__meta">
-            <span className="spdf-head__match">
-              {opponentLogoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={opponentLogoUrl} alt="" className="spdf-head__logo" />
-              ) : null}
-              {meta.subtitle}
-            </span>
-          </div>
-        </header>
-
-        <div className={`spdf-grid${offensiveScanning ? " spdf-grid--three" : " spdf-grid--two"}`}>
-          {offensiveScanning ? (
             <Section
               phase="build-up"
-              kicker="Scanning"
-              title="Offensive Scanning"
-              value={offensiveScanning.passesReceived}
-              unit="Passes received"
+              kicker="Passing"
+              title="Between-the-Lines Passing"
+              value={betweenLinesPassing.passes}
+              unit="Total passes"
               aside={
                 <StatTiles
                   playIconUrl={playIconUrl}
                   items={[
-                    { label: "Scanned", value: scanningDone, tone: "green" },
                     {
-                      label: "No scan",
-                      value: offensiveScanning.noOffensiveScanning,
+                      label: "Between the lines",
+                      value: betweenLinesPassing.betweenLines,
+                      tone: "blue",
+                      detail: `${pct(betweenLinesPassing.betweenLines, betweenLinesPassing.passes)}% of passes`,
+                      href: btlClip,
+                      links: btlClips.length > 1 ? btlClips : undefined,
+                    },
+                    {
+                      label: "Inaccurate passes",
+                      value: betweenLinesPassing.wrong,
                       tone: "amber",
-                      detail: `${pct(offensiveScanning.noOffensiveScanning, offensiveScanning.passesReceived)}% of receptions`,
-                      href: scanningClip,
+                      detail: `${pct(betweenLinesPassing.wrong, betweenLinesPassing.passes)}% of passes`,
+                      href: passingClip,
                     },
                   ]}
                 />
               }
               footer={
                 <RateBar
-                  label="Scanning rate"
-                  value={pct(scanningDone, offensiveScanning.passesReceived)}
-                  note={`${formatCount(scanningDone)} of ${formatCount(offensiveScanning.passesReceived)} with offensive scanning`}
+                  label="Pass accuracy"
+                  value={pct(completedPasses, betweenLinesPassing.passes)}
+                  note={`${formatCount(completedPasses)} of ${formatCount(betweenLinesPassing.passes)} passes completed`}
                   segments={[
-                    { value: scanningDone, tone: "green" },
-                    { value: offensiveScanning.noOffensiveScanning, tone: "amber" },
+                    { value: completedPasses, tone: "green" },
+                    { value: betweenLinesPassing.wrong, tone: "amber" },
                   ]}
+                  nested={{ value: betweenLinesPassing.betweenLines, label: "between the lines", href: btlClip, playIconUrl }}
                 />
               }
             />
-          ) : null}
 
-          <Section
-            phase="build-up"
-            kicker="Passing"
-            title="Between-the-Lines Passing"
-            value={betweenLinesPassing.passes}
-            unit="Total passes"
-            aside={
-              <StatTiles
-                playIconUrl={playIconUrl}
-                items={[
-                  {
-                    label: "Between the lines",
-                    value: betweenLinesPassing.betweenLines,
-                    tone: "blue",
-                    detail: `${pct(betweenLinesPassing.betweenLines, betweenLinesPassing.passes)}% of passes`,
-                    href: btlClip,
-                    links: btlClips.length > 1 ? btlClips : undefined,
-                  },
-                  {
-                    label: "Inaccurate passes",
-                    value: betweenLinesPassing.wrong,
-                    tone: "amber",
-                    detail: `${pct(betweenLinesPassing.wrong, betweenLinesPassing.passes)}% of passes`,
-                    href: passingClip,
-                  },
-                ]}
-              />
-            }
-            footer={
-              <RateBar
-                label="Pass accuracy"
-                value={pct(completedPasses, betweenLinesPassing.passes)}
-                note={`${formatCount(completedPasses)} of ${formatCount(betweenLinesPassing.passes)} passes completed`}
-                segments={[
-                  { value: completedPasses, tone: "green" },
-                  { value: betweenLinesPassing.wrong, tone: "amber" },
-                ]}
-                nested={{ value: betweenLinesPassing.betweenLines, label: "between the lines", href: btlClip, playIconUrl }}
-              />
-            }
-          />
-
-          <Section
-            phase="build-up"
-            kicker="Final third"
-            title="Entering the Penalty Area"
-            value={enteringBox.total}
-            unit="Penalty area entries"
-            aside={<StatTiles playIconUrl={playIconUrl} items={boxTiles} />}
-            footer={
-              enteringBox.inOrganization + enteringBox.inTransition > 0 ? (
-                <RateBar
-                  label="Phase of play"
-                  value={pct(enteringBox.inOrganization, enteringBox.inOrganization + enteringBox.inTransition)}
-                  note={`${formatCount(enteringBox.inOrganization)} in possession · ${formatCount(enteringBox.inTransition)} in transition`}
-                  segments={[
-                    { value: enteringBox.inOrganization, tone: "blue" },
-                    { value: enteringBox.inTransition, tone: "grey" },
-                  ]}
-                />
-              ) : undefined
-            }
-          />
+            <Section
+              phase="build-up"
+              kicker="Final third"
+              title="Entering the Penalty Area"
+              value={enteringBox.total}
+              unit="Penalty area entries"
+              aside={<StatTiles playIconUrl={playIconUrl} items={boxTiles} />}
+              footer={
+                enteringBox.inOrganization + enteringBox.inTransition > 0 ? (
+                  <RateBar
+                    label="Phase of play"
+                    value={pct(enteringBox.inOrganization, enteringBox.inOrganization + enteringBox.inTransition)}
+                    note={`${formatCount(enteringBox.inOrganization)} in possession · ${formatCount(enteringBox.inTransition)} in transition`}
+                    segments={[
+                      { value: enteringBox.inOrganization, tone: "blue" },
+                      { value: enteringBox.inTransition, tone: "grey" },
+                    ]}
+                  />
+                ) : undefined
+              }
+            />
+          </div>
+          {footer(1)}
         </div>
+      </article>
 
-        {stats.heatmap && stats.heatmap.firstHalf.length + stats.heatmap.secondHalf.length > 0 ? (
-          <HeatmapCard heatmap={stats.heatmap} />
-        ) : null}
-
-        <footer className="spdf-foot">
-          <span>{BRAND.name}</span>
-          <span>
-            {player.name} · {meta.title}
-          </span>
-        </footer>
-      </div>
-    </article>
+      {heatmap ? (
+        <article className="stats-pdf" aria-hidden="true">
+          {side}
+          <div className="spdf-main">
+            {header("Touch Map")}
+            <HeatmapPage heatmap={heatmap} />
+            {footer(2)}
+          </div>
+        </article>
+      ) : null}
+    </div>
   );
 }
