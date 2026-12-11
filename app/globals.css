@@ -2391,3 +2391,39 @@ body::before {
 .pass-legend__value {
   white-space: nowrap;
 }
+
+.match-nav__event {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 2px 2px 4px;
+  border: 1px solid rgba(242, 193, 78, 0.55);
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(242, 193, 78, 0.16), rgba(242, 193, 78, 0.05));
+  box-shadow: 0 0 14px rgba(242, 193, 78, 0.18), inset 0 0 0 1px rgba(242, 193, 78, 0.08);
+}
+
+.match-nav__event-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f6d27a, #d9a52c);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #2a1d00;
+}
+
+.match-nav__event-tag::before {
+  content: "★";
+  font-size: 9px;
+  letter-spacing: 0;
+}
+
+.match-nav__event .match-nav__pill:not(.is-active):hover {
+  background: rgba(242, 193, 78, 0.12);
+}

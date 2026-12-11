@@ -145,6 +145,27 @@ function MatchSwitcher({
   children?: React.ReactNode;
 }) {
   const index = matches.findIndex((match) => match.id === activeId);
+  const groups = matches.reduce<{ event?: string; items: MatchStats[] }[]>((acc, match) => {
+    const last = acc[acc.length - 1];
+    if (last && match.event && last.event === match.event) last.items.push(match);
+    else acc.push({ event: match.event, items: [match] });
+    return acc;
+  }, []);
+  const renderPill = (match: MatchStats) => (
+    <button
+      key={match.id}
+      type="button"
+      className={`match-nav__pill${match.id === activeId ? " is-active" : ""}`}
+      aria-pressed={match.id === activeId}
+      onClick={() => onChange(match.id)}
+    >
+      {match.logo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={match.logo} alt="" className="club-logo club-logo--pill" />
+      ) : null}
+      {match.shortLabel}
+    </button>
+  );
 
   return (
     <div className="match-nav">
@@ -159,21 +180,16 @@ function MatchSwitcher({
           <span aria-hidden="true">‹</span>
         </button>
         <div className="match-nav__pills">
-          {matches.map((match) => (
-            <button
-              key={match.id}
-              type="button"
-              className={`match-nav__pill${match.id === activeId ? " is-active" : ""}`}
-              aria-pressed={match.id === activeId}
-              onClick={() => onChange(match.id)}
-            >
-              {match.logo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={match.logo} alt="" className="club-logo club-logo--pill" />
-              ) : null}
-              {match.shortLabel}
-            </button>
-          ))}
+          {groups.map((group) =>
+            group.event ? (
+              <span key={group.items[0].id} className="match-nav__event" role="group" aria-label={`${group.event} matches`}>
+                <span className="match-nav__event-tag">{group.event}</span>
+                {group.items.map(renderPill)}
+              </span>
+            ) : (
+              group.items.map(renderPill)
+            ),
+          )}
         </div>
         <button
           type="button"
@@ -481,7 +497,7 @@ export function GameStatsReport({ report }: GameStatsReportProps) {
     // Raw aggregation across the Fest matches — no per-90 projection mixing.
     return { ...seasonMatch(festMatches), id: "fest", label: "Fest", shortLabel: "Fest", games: undefined };
   }, [festMatches]);
-  const initialMatchId = matches[0]?.id ?? "";
+  const initialMatchId = matches[matches.length - 1]?.id ?? "";
   const [matchId, setMatchId] = useState(initialMatchId);
   const match = options.find((item) => item.id === matchId) ?? options[0];
   const [projected, setProjected] = useState(false);
