@@ -217,6 +217,17 @@ function buildTopics(match: MatchStats): Topic[] {
   const hasPhaseData = enteringBox.inOrganization + enteringBox.inTransition > 0;
 
   const topics: Topic[] = [
+    ...(match.heatmap && match.heatmap.firstHalf.length + match.heatmap.secondHalf.length > 0
+      ? [
+          {
+            id: "heatmap",
+            kicker: "Positioning",
+            title: "Heatmap",
+            phase: "build-up" as const,
+            content: <HeatmapBoard heatmap={match.heatmap} />,
+          },
+        ]
+      : []),
     ...(offensiveScanning
       ? [
           {
@@ -378,17 +389,6 @@ function buildTopics(match: MatchStats): Topic[] {
         </>
       ),
     },
-    ...(match.heatmap && match.heatmap.firstHalf.length + match.heatmap.secondHalf.length > 0
-      ? [
-          {
-            id: "heatmap",
-            kicker: "Positioning",
-            title: "Heatmap",
-            phase: "build-up" as const,
-            content: <HeatmapBoard heatmap={match.heatmap} />,
-          },
-        ]
-      : []),
   ];
 
   return topics;
