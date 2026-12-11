@@ -257,6 +257,18 @@ export function ChanceMarkIcon({ className }: { className?: string }) {
   );
 }
 
+/** Attack direction (left to right) drawn along the bottom touchline of the pitch. */
+export function AttackArrow() {
+  return (
+    <div className="heat-attack" aria-label="Attack direction: left to right">
+      <span>Attack</span>
+      <svg viewBox="0 0 40 10" aria-hidden="true">
+        <path d="M1 5h36M32 1l5 4-5 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </div>
+  );
+}
+
 /** Highlighted touches drawn over the heat layer; shots get a trajectory to goal, linked ones open their clip. */
 export function PitchMarkers({ points }: { points: HeatPoint[] }) {
   const marked = points.filter((point) => point.marked);
@@ -385,6 +397,7 @@ export function HeatmapPitch({
       <PitchGrass theme={theme} />
       <canvas ref={canvasRef} className="heatmap-pitch__layer" width={CANVAS_W} height={CANVAS_H} />
       <PitchLines theme={theme} />
+      <AttackArrow />
       <PitchMarkers points={points} />
     </div>
   );
@@ -455,6 +468,7 @@ export function HeatmapBoard({
         <PitchGrass theme={theme} />
         <canvas ref={canvasRef} className="heatmap-pitch__layer" width={CANVAS_W} height={CANVAS_H} />
         <PitchLines theme={theme} />
+        <AttackArrow />
         <PitchMarkers points={points} />
         {empty ? (
           <div className="heatmap-pitch__empty">

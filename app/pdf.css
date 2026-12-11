@@ -1008,3 +1008,15 @@
   letter-spacing: 0.04em;
   color: #8fa4b8;
 }
+
+.spdf-pitch--lg .heat-attack {
+  bottom: 7px;
+  gap: 6px;
+  padding: 2px 10px;
+  font-size: 10px;
+}
+
+.spdf-pitch--lg .heat-attack svg {
+  width: 34px;
+  height: 9px;
+}

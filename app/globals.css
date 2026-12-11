@@ -1953,6 +1953,44 @@ body::before {
 }
 
 
+.heat-attack {
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(7, 35, 52, 0.55);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.heat-attack svg {
+  display: block;
+  width: 32px;
+  height: 8px;
+}
+
+.bw-pitch .heat-attack {
+  bottom: 4px;
+  gap: 4px;
+  padding: 1px 6px;
+  font-size: 7px;
+}
+
+.bw-pitch .heat-attack svg {
+  width: 20px;
+  height: 6px;
+}
+
 .heat-marks {
   position: absolute;
   inset: 0;
