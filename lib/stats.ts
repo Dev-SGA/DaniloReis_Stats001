@@ -46,7 +46,17 @@ export type BetweenLinesPassing = {
   betweenLines: number;
   wrong: number;
   videoLink: string;
+  /** Clip of the between-the-lines passes only. */
+  betweenLinesVideoLink?: string;
+  /** Aggregates: one between-the-lines clip per match. */
+  betweenLinesClips?: MatchVideo[];
 };
+
+export function betweenLinesClipList(passing: BetweenLinesPassing): MatchVideo[] {
+  if (passing.betweenLinesClips?.length) return passing.betweenLinesClips;
+  const url = passing.betweenLinesVideoLink?.trim();
+  return url ? [{ label: "Between the lines", url }] : [];
+}
 
 export type EnteringBox = {
   total: number;
@@ -166,6 +176,9 @@ export function seasonMatch(matches: MatchStats[]): MatchStats {
       betweenLines: matches.reduce((sum, match) => sum + match.betweenLinesPassing.betweenLines, 0),
       wrong: matches.reduce((sum, match) => sum + match.betweenLinesPassing.wrong, 0),
       videoLink: "",
+      betweenLinesClips: matches
+        .filter((match) => match.betweenLinesPassing.betweenLinesVideoLink?.trim())
+        .map((match) => ({ label: match.shortLabel, url: match.betweenLinesPassing.betweenLinesVideoLink!.trim() })),
     },
     enteringBox: {
       total: matches.reduce((sum, match) => sum + match.enteringBox.total, 0),

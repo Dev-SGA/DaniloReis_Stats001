@@ -688,3 +688,70 @@
   letter-spacing: 0.04em;
   color: #8a9dab;
 }
+
+.spdf-stat__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.spdf-stat__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px 2px 4px;
+  border: 1px solid rgba(41, 124, 193, 0.45);
+  border-radius: 999px;
+  background: rgba(41, 124, 193, 0.08);
+  font-size: 9px;
+  font-weight: 700;
+  color: #297cc1;
+  text-decoration: none;
+}
+
+.spdf-rate__nest {
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: rgba(46, 140, 80, 0.16);
+  overflow: hidden;
+}
+
+.spdf-rate__nest-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #297cc1;
+}
+
+.spdf-rate__nest-note {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 3px 0 0;
+  padding-left: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #297cc1;
+}
+
+.spdf-rate__nest-note a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.spdf-rate__nest-branch {
+  width: 7px;
+  height: 7px;
+  margin-top: -5px;
+  border-left: 1px solid #8a9dab;
+  border-bottom: 1px solid #8a9dab;
+}
+
+.spdf-rate__nest-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: #297cc1;
+}

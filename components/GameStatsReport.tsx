@@ -22,6 +22,9 @@ import {
   toGameStats,
   type MatchStats,
   type StatsReport,
+  betweenLinesClipList,
+  type BetweenLinesPassing,
+  type MatchVideo,
 } from "@/lib/stats";
 
 type GameStatsReportProps = {
@@ -187,6 +190,122 @@ function MatchSwitcher({
   );
 }
 
+function ClipChips({ clips, label }: { clips: MatchVideo[]; label: string }) {
+  if (clips.length < 2) return null;
+  return (
+    <div className="clip-chips" aria-label={`${label} clips`}>
+      {clips.map((clip) => (
+        <a key={clip.url} className="clip-chip" href={clip.url} target="_blank" rel="noreferrer" aria-label={`Open video: ${label} vs ${clip.label}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/play-icon.png" alt="" className="play-icon" width={12} height={12} />
+          {clip.label}
+        </a>
+      ))}
+    </div>
+  );
+}
+
+function PassingBreakdown({
+  passing,
+  passingClip,
+  games,
+  caption,
+}: {
+  passing: BetweenLinesPassing;
+  passingClip?: string;
+  games?: number;
+  caption: string;
+}) {
+  const { passes, betweenLines, wrong } = passing;
+  const completed = passes - wrong;
+  const btlClips = betweenLinesClipList(passing);
+  const btlClip = btlClips.length === 1 ? btlClips[0].url : undefined;
+  const completedPct = percent(completed, passes);
+  const btlOfCompleted = percent(betweenLines, completed);
+
+  return (
+    <div className="pass-board">
+      <div className="pass-board__cards">
+        <div className="metric-card metric-card--hero pass-card pass-card--total">
+          <ClipMetricTitle label="Passes" href={passingClip} />
+          {games ? (
+            <CountLine value={passes} unit="passes" size="hero" />
+          ) : (
+            <ClipAnchor href={passingClip} className="metric-card__value clip-link--value" ariaLabel="Open video: Passing">
+              {formatCount(passes)}
+            </ClipAnchor>
+          )}
+          <p className="metric-card__caption">{caption}</p>
+        </div>
+        <div className="pass-board__pair">
+          <div className="metric-card pass-card pass-card--btl">
+            <h3 className="metric-card__title">
+              <ClipAnchor href={btlClip} ariaLabel="Open video: Passes between the lines">
+                Between the lines
+                {btlClips.length ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src="/brand/play-icon.png" alt="" className="play-icon" width={14} height={14} />
+                ) : null}
+              </ClipAnchor>
+            </h3>
+            <ClipAnchor href={btlClip} className="metric-card__value clip-link--value" ariaLabel="Open video: Passes between the lines">
+              {formatCount(betweenLines)}
+            </ClipAnchor>
+            <span className="metric-card__pct">{percent(betweenLines, passes)}% of passes</span>
+            <ClipChips clips={btlClips} label="Passes between the lines" />
+          </div>
+          <div className="metric-card pass-card pass-card--wrong">
+            <ClipMetricTitle label="Inaccurate" href={passingClip} />
+            <span className="metric-card__value">{formatCount(wrong)}</span>
+            <span className="metric-card__pct">{percent(wrong, passes)}% of passes</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="metric-card pass-accuracy">
+        <div className="pass-accuracy__head">
+          <h3 className="metric-card__title">Pass accuracy</h3>
+          <span className="pass-accuracy__rate">{completedPct}%</span>
+        </div>
+        <p className="pass-accuracy__sub">
+          {formatCount(completed)} of {formatCount(passes)} passes completed
+        </p>
+        <div className="meter" role="img" aria-label={`Completed: ${completed}. Inaccurate: ${wrong}.`}>
+          <span className="meter__seg meter__seg--positive" style={{ width: `${completedPct}%` }} />
+          <span className="meter__seg meter__seg--warn" style={{ width: `${100 - completedPct}%` }} />
+        </div>
+        <div className="pass-accuracy__nest" style={{ width: `${completedPct}%` }} aria-hidden="true">
+          <span className="pass-accuracy__nest-fill" style={{ width: `${btlOfCompleted}%` }} />
+        </div>
+        <ul className="legend pass-legend">
+          <li>
+            <span className="legend__dot legend__dot--positive" />
+            <span className="legend__label">Completed</span>
+            <strong>
+              {formatCount(completed)} · {completedPct}%
+            </strong>
+          </li>
+          <li className="pass-legend__child">
+            <span className="pass-legend__branch" aria-hidden="true" />
+            <span className="legend__dot pass-legend__dot--btl" />
+            <ClipLegendLabel label="Between the lines" href={btlClip} />
+            <span className="pass-legend__value">
+              {formatCount(betweenLines)} · {btlOfCompleted}%
+            </span>
+          </li>
+          <li>
+            <span className="legend__dot legend__dot--warn" />
+            <ClipLegendLabel label="Inaccurate" href={passingClip} />
+            <strong>
+              {formatCount(wrong)} · {100 - completedPct}%
+            </strong>
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 function buildTopics(match: MatchStats): Topic[] {
   const { offensiveScanning, betweenLinesPassing, enteringBox } = match;
   const games = match.id === "season" ? match.games : undefined;
@@ -210,10 +329,6 @@ function buildTopics(match: MatchStats): Topic[] {
 
   const scanningDone = offensiveScanning ? offensiveScanning.passesReceived - offensiveScanning.noOffensiveScanning : 0;
   const scanningRate = offensiveScanning ? percent(scanningDone, offensiveScanning.passesReceived) : 0;
-  const passTotal = betweenLinesPassing.passes;
-  const betweenLinesPct = percent(betweenLinesPassing.betweenLines, passTotal);
-  const completedPasses = passTotal - betweenLinesPassing.wrong;
-  const accuracyRate = percent(completedPasses, passTotal);
   const hasPhaseData = enteringBox.inOrganization + enteringBox.inTransition > 0;
 
   const topics: Topic[] = [
@@ -290,54 +405,12 @@ function buildTopics(match: MatchStats): Topic[] {
       title: "Between-the-Lines Passing",
       phase: "build-up",
       content: (
-        <>
-          <MetricFlow
-            items={[
-              <div key="passes" className="metric-card metric-card--hero">
-                <ClipMetricTitle label="Passes" href={passingClip} />
-                {games ? (
-                  <CountLine value={passTotal} unit="passes" size="hero" />
-                ) : passingClip ? (
-                  <ClipAnchor
-                    href={passingClip}
-                    className="metric-card__value clip-link--value"
-                    ariaLabel="Open video: Between-the-lines passing"
-                  >
-                    {formatCount(passTotal)}
-                  </ClipAnchor>
-                ) : (
-                  <span className="metric-card__value">{formatCount(passTotal)}</span>
-                )}
-                <p className="metric-card__caption">
-                  {isSeason ? seasonCaption("passes") : "Total passes in the match"}
-                </p>
-              </div>,
-              <div key="between" className="metric-card">
-                <h3 className="metric-card__title">Between the lines</h3>
-                <span className="metric-card__value">{formatCount(betweenLinesPassing.betweenLines)}</span>
-                <span className="metric-card__pct">{betweenLinesPct}% of passes</span>
-              </div>,
-              <div key="wrong" className="metric-card">
-                <h3 className="metric-card__title">Inaccurate passes</h3>
-                <span className="metric-card__value">{formatCount(betweenLinesPassing.wrong)}</span>
-                <span className="metric-card__pct">{percent(betweenLinesPassing.wrong, passTotal)}% of passes</span>
-              </div>,
-            ]}
-          />
-          <SplitMeter
-            title="Pass accuracy"
-            headline={`${accuracyRate}% · ${formatCount(completedPasses)} of ${formatCount(passTotal)} completed`}
-            primary={completedPasses}
-            secondary={betweenLinesPassing.wrong}
-            primaryLabel="Completed"
-            secondaryLabel="Inaccurate passes"
-            primaryTone="positive"
-            secondaryTone="warn"
-            secondaryHref={passingClip}
-            games={games}
-            countUnit="passes"
-          />
-        </>
+        <PassingBreakdown
+          passing={betweenLinesPassing}
+          passingClip={passingClip}
+          games={games}
+          caption={isSeason ? seasonCaption("passes") : match.id === "fest" ? "Total passes across the Fest matches" : "Total passes in the match"}
+        />
       ),
     },
     {

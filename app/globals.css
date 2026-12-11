@@ -2215,3 +2215,179 @@ body::before {
 .chance-panel--compact .chance-panel__stat strong {
   font-size: 20px;
 }
+
+.pass-board {
+  display: grid;
+  gap: 12px;
+}
+
+.pass-board__cards {
+  display: grid;
+  gap: 12px;
+}
+
+.pass-board__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.pass-card {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.pass-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--tone-accent);
+  opacity: 0.9;
+}
+
+.pass-card--total {
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--tone-accent) 16%, transparent), transparent 60%),
+    var(--surface-sunken);
+}
+
+.pass-card--btl {
+  border-color: color-mix(in srgb, var(--tone-accent) 45%, var(--line));
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--tone-accent) 14%, transparent), transparent 70%),
+    var(--surface-sunken);
+}
+
+.pass-card--wrong::before {
+  background: var(--tone-warn);
+}
+
+.pass-card--wrong .metric-card__title {
+  color: var(--tone-warn);
+}
+
+.pass-card .metric-card__value {
+  font-size: 48px;
+}
+
+.pass-card--total .metric-card__value {
+  font-size: 64px;
+}
+
+.clip-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.clip-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 7px;
+  border: 1px solid color-mix(in srgb, var(--tone-accent) 50%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone-accent) 12%, transparent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--sga-white);
+  text-decoration: none;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.clip-chip:hover {
+  background: color-mix(in srgb, var(--tone-accent) 28%, transparent);
+  transform: translateY(-1px);
+}
+
+.clip-chip .play-icon {
+  margin: 0;
+}
+
+.pass-accuracy__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pass-accuracy__head .metric-card__title {
+  margin-bottom: 4px;
+}
+
+.pass-accuracy__rate {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--tone-positive);
+  font-variant-numeric: tabular-nums;
+}
+
+.pass-accuracy__sub {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.pass-accuracy__nest {
+  position: relative;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone-positive) 22%, transparent);
+  overflow: hidden;
+}
+
+.pass-accuracy__nest-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--tone-accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--tone-accent) 70%, transparent);
+}
+
+.pass-legend li.pass-legend__child {
+  grid-template-columns: 14px 8px minmax(0, 1fr) auto;
+  padding-left: 4px;
+  font-size: 12px;
+}
+
+.pass-legend__branch {
+  width: 10px;
+  height: 10px;
+  margin-top: -8px;
+  border-left: 1.5px solid var(--text-faint);
+  border-bottom: 1.5px solid var(--text-faint);
+  border-bottom-left-radius: 3px;
+}
+
+.pass-legend__dot--btl {
+  width: 8px;
+  height: 8px;
+  background: var(--tone-accent);
+}
+
+.pass-legend__value {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.pass-card--btl .metric-card__title .clip-link--hit::after {
+  content: none;
+}
+
+.pass-card--btl .metric-card__title .play-icon {
+  margin-left: 8px;
+  vertical-align: -1px;
+}
+
+.pass-legend__value {
+  white-space: nowrap;
+}

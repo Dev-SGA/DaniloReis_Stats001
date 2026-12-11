@@ -1,6 +1,6 @@
 import { ChancePanel, HeatmapPitch } from "@/components/HeatmapBoard";
 import { BRAND } from "@/lib/brand";
-import { clipUrl, finalThirdCount, formatCount, type GameStats, type Heatmap } from "@/lib/stats";
+import { betweenLinesClipList, clipUrl, finalThirdCount, formatCount, type GameStats, type Heatmap } from "@/lib/stats";
 
 type StatsGamePdfSheetProps = {
   stats: GameStats;
@@ -63,6 +63,8 @@ type StatTileItem = {
   tone?: Tone;
   detail?: string;
   href?: string;
+  /** Per-match clips shown as small links under the tile (aggregates). */
+  links?: { label: string; url: string }[];
 };
 
 function StatTiles({ items, playIconUrl }: { items: StatTileItem[]; playIconUrl: string }) {
@@ -76,6 +78,17 @@ function StatTiles({ items, playIconUrl }: { items: StatTileItem[]; playIconUrl:
           </span>
           <span className="spdf-stat__label">{item.label}</span>
           {item.detail ? <span className="spdf-stat__detail">{item.detail}</span> : null}
+          {item.links?.length ? (
+            <span className="spdf-stat__links">
+              {item.links.map((link) => (
+                <a key={link.url} className="spdf-stat__link" href={link.url} data-pdf-link={link.url} target="_blank" rel="noreferrer">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={playIconUrl} alt="" width={10} height={10} />
+                  {link.label}
+                </a>
+              ))}
+            </span>
+          ) : null}
         </li>
       ))}
     </ul>
@@ -87,11 +100,14 @@ function RateBar({
   value,
   note,
   segments,
+  nested,
 }: {
   label: string;
   value: number;
   note: string;
   segments: { value: number; tone: Tone }[];
+  /** Smaller sub-bar under the first segment, showing a subset of it. */
+  nested?: { value: number; label: string; href?: string; playIconUrl: string };
 }) {
   const total = segments.reduce((sum, segment) => sum + segment.value, 0);
   return (
@@ -111,7 +127,22 @@ function RateBar({
           ) : null,
         )}
       </div>
+      {nested && segments[0].value > 0 ? (
+        <div className="spdf-rate__nest" style={{ width: `${pct(segments[0].value, total)}%` }}>
+          <span className="spdf-rate__nest-fill" style={{ width: `${pct(nested.value, segments[0].value)}%` }} />
+        </div>
+      ) : null}
       <p className="spdf-rate__note">{note}</p>
+      {nested ? (
+        <p className="spdf-rate__nest-note">
+          <span className="spdf-rate__nest-branch" aria-hidden="true" />
+          <span className="spdf-rate__nest-dot" aria-hidden="true" />
+          <PdfPlayTarget href={nested.href}>
+            {formatCount(nested.value)} {nested.label} · {pct(nested.value, segments[0].value)}% of completed
+          </PdfPlayTarget>
+          <PdfPlay href={nested.href} playIconUrl={nested.playIconUrl} />
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -197,6 +228,8 @@ export function StatsGamePdfSheet({
   const completedPasses = betweenLinesPassing.passes - betweenLinesPassing.wrong;
   const scanningClip = resolveScanningClip(stats);
   const passingClip = resolvePassingClip(stats);
+  const btlClips = betweenLinesClipList(stats.betweenLinesPassing);
+  const btlClip = btlClips.length === 1 ? btlClips[0].url : undefined;
 
   const boxTiles: StatTileItem[] = [
     { label: "In possession", value: enteringBox.inOrganization, tone: "blue" },
@@ -300,6 +333,8 @@ export function StatsGamePdfSheet({
                     value: betweenLinesPassing.betweenLines,
                     tone: "blue",
                     detail: `${pct(betweenLinesPassing.betweenLines, betweenLinesPassing.passes)}% of passes`,
+                    href: btlClip,
+                    links: btlClips.length > 1 ? btlClips : undefined,
                   },
                   {
                     label: "Inaccurate passes",
@@ -320,6 +355,7 @@ export function StatsGamePdfSheet({
                   { value: completedPasses, tone: "green" },
                   { value: betweenLinesPassing.wrong, tone: "amber" },
                 ]}
+                nested={{ value: betweenLinesPassing.betweenLines, label: "between the lines", href: btlClip, playIconUrl }}
               />
             }
           />
