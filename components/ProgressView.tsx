@@ -143,6 +143,14 @@ function TrendChart({ metric, focus }: { metric: ProgressMetric; focus: Focus })
     return best;
   })();
 
+  const eventSpans = points.reduce<{ event: string; from: number; to: number }[]>((spans, point, index) => {
+    if (!point.event) return spans;
+    const last = spans[spans.length - 1];
+    if (last && last.event === point.event && last.to === index - 1) last.to = index;
+    else spans.push({ event: point.event, from: index, to: index });
+    return spans;
+  }, []);
+
   const hovered = hover != null ? points[hover] : null;
   const tipFlip = hover != null && xAt(hover) > W * 0.55;
 
@@ -163,11 +171,29 @@ function TrendChart({ metric, focus }: { metric: ProgressMetric; focus: Focus })
               <stop offset="100%" stopColor={COLORS[s.key]} stopOpacity={0} />
             </linearGradient>
           ))}
+          <linearGradient id={`${uid}-event`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#e0a82e" stopOpacity={0.1} />
+            <stop offset="100%" stopColor="#e0a82e" stopOpacity={0.02} />
+          </linearGradient>
           <linearGradient id={`${uid}-band`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#ffffff" stopOpacity={0} />
             <stop offset="100%" stopColor="#ffffff" stopOpacity={0.07} />
           </linearGradient>
         </defs>
+
+        {eventSpans.map((span) => {
+          const x1 = Math.max(margin.left, xAt(span.from) - colW / 2);
+          const x2 = Math.min(W - margin.right, xAt(span.to) + colW / 2);
+          return (
+            <g key={`${span.event}-${span.from}`} pointerEvents="none">
+              <rect x={x1} y={margin.top - 14} width={x2 - x1} height={innerH + 14 + 50} rx={10} fill={`url(#${uid}-event)`} />
+              <rect x={x1} y={margin.top - 14} width={x2 - x1} height={1.5} fill="#e0a82e" opacity={0.55} />
+              <text x={(x1 + x2) / 2} y={margin.top - 3} textAnchor="middle" className="prog-event" fill="#e0a82e">
+                {span.event}
+              </text>
+            </g>
+          );
+        })}
 
         {hover != null ? (
           <rect

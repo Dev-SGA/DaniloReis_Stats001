@@ -35,6 +35,8 @@ export type MatchStats = {
   logo: string;
   /** Minutes played, when shorter than a full match. */
   minutes?: number;
+  /** Tournament or event the match belongs to. */
+  event?: string;
   offensiveScanning?: OffensiveScanning;
   betweenLinesPassing: BetweenLinesPassing;
   enteringBox: EnteringBox;
@@ -209,6 +211,7 @@ export type ProgressPoint = {
   quality?: number;
   qualityDetail?: string;
   minutes?: number;
+  event?: string;
 };
 
 export type ProgressMetric = {
@@ -228,6 +231,7 @@ export function progressMetrics(matches: MatchStats[]): ProgressMetric[] {
     shortLabel: match.shortLabel,
     logo: match.logo,
     minutes: match.minutes,
+    event: match.event,
   });
   const rate = (good: number, total: number) => (total > 0 ? (good / total) * 100 : 0);
   // Scanning is only charted when every match recorded it — gaps would chart as misleading zeros.
