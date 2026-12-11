@@ -2024,11 +2024,13 @@ body::before {
   }
 }
 
+/* Linked touches show a neutral gold marker (white ring + glow for shots). */
 .heat-mark--link {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
+  display: block;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-color: #10151c;
   background: #f2c14e;
   cursor: pointer;
   transition: transform 0.15s ease;
@@ -2037,13 +2039,14 @@ body::before {
 .heat-mark--link.heat-mark--shot {
   width: 22px;
   height: 22px;
+  border-color: #ffffff;
   background: #f2c14e;
 }
 
 .heat-mark--link svg {
-  width: 10px;
-  height: 10px;
-  fill: #10151c;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .heat-mark--link:hover {
@@ -2070,9 +2073,9 @@ body::before {
   height: 12px;
 }
 
-.bw-pitch .heat-mark--link svg {
-  width: 7px;
-  height: 7px;
+.bw-pitch .heat-mark--link.heat-mark--shot {
+  width: 14px;
+  height: 14px;
 }
 
 .bw-pitch .heat-shots__path {
@@ -2168,18 +2171,23 @@ body::before {
 
 .chance-token {
   display: inline-block;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  border: 2px solid #f2c14e;
-  background: rgba(242, 193, 78, 0.18);
+  border: 2px solid #10151c;
+  background: #f2c14e;
   flex: none;
+}
+
+.chance-token svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .chance-token--shot {
   border-color: #ffffff;
-  background: radial-gradient(circle, #10151c 0 22%, #f2c14e 24% 100%);
-  box-shadow: 0 0 8px rgba(242, 193, 78, 0.8);
+  box-shadow: 0 0 0 2px #f2c14e, 0 0 8px rgba(242, 193, 78, 0.8);
 }
 
 .chance-panel__legend {

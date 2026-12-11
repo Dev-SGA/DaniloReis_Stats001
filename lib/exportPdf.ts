@@ -2,6 +2,8 @@
 export const PDF_SLIDE_WIDTH = 1280;
 export const PDF_SLIDE_HEIGHT = 720;
 
+const MIN_LINK_SIZE = 24;
+
 async function waitForImages(element: HTMLElement): Promise<void> {
   const images = Array.from(element.querySelectorAll("img"));
   await Promise.all(
@@ -76,9 +78,12 @@ export async function exportStatsSlidesToPdf(slides: HTMLElement[], filename: st
     pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, PDF_SLIDE_WIDTH, PDF_SLIDE_HEIGHT);
 
     for (const link of links) {
-      pdf.link(link.rect.left - sheetRect.left, link.rect.top - sheetRect.top, link.rect.width, link.rect.height, {
-        url: link.url,
-      });
+      // Small markers (heatmap chance markers, play icons) get a click area of at least 24px around their centre.
+      const width = Math.max(link.rect.width, MIN_LINK_SIZE);
+      const height = Math.max(link.rect.height, MIN_LINK_SIZE);
+      const left = link.rect.left - sheetRect.left - (width - link.rect.width) / 2;
+      const top = link.rect.top - sheetRect.top - (height - link.rect.height) / 2;
+      pdf.link(left, top, width, height, { url: link.url });
     }
   }
 

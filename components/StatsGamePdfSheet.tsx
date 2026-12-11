@@ -1,4 +1,4 @@
-import { HeatmapPitch } from "@/components/HeatmapBoard";
+import { ChanceMarkIcon, HeatmapPitch } from "@/components/HeatmapBoard";
 import { BRAND } from "@/lib/brand";
 import {
   betweenLinesClipList,
@@ -270,10 +270,16 @@ function HeatmapPage({ heatmap }: { heatmap: Heatmap }) {
             </div>
             <div className="spdf-chances__legend">
               <span>
-                <i className="spdf-token" aria-hidden="true" /> Chance near the box
+                <i className="spdf-token" aria-hidden="true">
+                  <ChanceMarkIcon />
+                </i>{" "}
+                Chance near the box · click to watch
               </span>
               <span>
-                <i className="spdf-token spdf-token--shot" aria-hidden="true" /> Shot · dashed line to goal
+                <i className="spdf-token spdf-token--shot" aria-hidden="true">
+                  <ChanceMarkIcon />
+                </i>{" "}
+                Shot · dashed line to goal
               </span>
             </div>
           </section>

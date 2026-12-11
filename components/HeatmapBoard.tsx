@@ -247,6 +247,16 @@ export function PitchLines({ theme = DEFAULT_HEAT_THEME }: { theme?: HeatThemeId
   );
 }
 
+/** Neutral event marker (gold disc with a dark centre) for finishing chances on the pitch and in legends. */
+export function ChanceMarkIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="10" fill="#f2c14e" />
+      <circle cx="10" cy="10" r="3.4" fill="#10151c" />
+    </svg>
+  );
+}
+
 /** Highlighted touches drawn over the heat layer; shots get a trajectory to goal, linked ones open their clip. */
 export function PitchMarkers({ points }: { points: HeatPoint[] }) {
   const marked = points.filter((point) => point.marked);
@@ -288,12 +298,10 @@ export function PitchMarkers({ points }: { points: HeatPoint[] }) {
             href={point.videoLink}
             target="_blank"
             rel="noopener noreferrer"
-            data-pdf-link
+            data-pdf-link={point.videoLink}
             aria-label={point.shot ? "Watch shot" : "Watch finishing chance"}
           >
-            <svg viewBox="0 0 10 10" aria-hidden="true">
-              <path d="M3.4 2.4 L7.8 5 L3.4 7.6 Z" />
-            </svg>
+            <ChanceMarkIcon />
           </a>
         ) : (
           <span key={index} className={`heat-mark${kind}`} style={style} aria-hidden="true" />
@@ -332,16 +340,24 @@ export function ChancePanel({ points, compact = false }: { points: HeatPoint[]; 
         </div>
         <div className="chance-panel__tokens" role="img" aria-label={`${shots} of ${chances} chances ended in a shot`}>
           {tokens.map((point, index) => (
-            <span key={index} className={`chance-token${point.shot ? " chance-token--shot" : ""}`} />
+            <span key={index} className={`chance-token${point.shot ? " chance-token--shot" : ""}`}>
+              <ChanceMarkIcon />
+            </span>
           ))}
         </div>
       </div>
       <div className="chance-panel__legend">
         <span>
-          <i className="chance-token" aria-hidden="true" /> Chance near the box
+          <i className="chance-token" aria-hidden="true">
+            <ChanceMarkIcon />
+          </i>{" "}
+          Chance near the box
         </span>
         <span>
-          <i className="chance-token chance-token--shot" aria-hidden="true" /> Shot · dashed line to goal
+          <i className="chance-token chance-token--shot" aria-hidden="true">
+            <ChanceMarkIcon />
+          </i>{" "}
+          Shot · dashed line to goal
         </span>
       </div>
     </div>
