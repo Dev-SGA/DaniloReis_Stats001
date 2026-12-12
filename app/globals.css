@@ -1956,15 +1956,17 @@ body::before {
 .heat-attack {
   position: absolute;
   left: 50%;
-  bottom: 7px;
+  bottom: 16px;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 9px;
+  padding: 3px 10px;
   transform: translateX(-50%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 999px;
-  background: rgba(7, 35, 52, 0.55);
-  color: rgba(255, 255, 255, 0.9);
+  background: rgba(7, 35, 52, 0.88);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  color: #ffffff;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.16em;
@@ -1980,7 +1982,7 @@ body::before {
 }
 
 .bw-pitch .heat-attack {
-  bottom: 4px;
+  bottom: 9px;
   gap: 4px;
   padding: 1px 6px;
   font-size: 7px;
